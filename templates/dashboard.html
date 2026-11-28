@@ -40,6 +40,36 @@ h1{margin:14px 0 12px;font:500 clamp(34px,3.4vw,52px)/1.1 'Playfair Display',ser
 @media(max-width:390px){.user-name{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important}}
 .privacy-note{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:13px 17px;border:1px solid rgba(229,210,173,.38);background:rgba(25,20,14,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);color:#fff7e8;font-size:12px;line-height:1.65;box-shadow:0 6px 18px rgba(0,0,0,.12)}.privacy-note strong{color:#f0d7a9;letter-spacing:.3px}.privacy-light{display:inline-block;flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:#65ff91;border:1px solid rgba(255,255,255,.9);box-shadow:0 0 7px 3px rgba(101,255,145,.75);animation:privacyBlink .85s steps(2,end) infinite}@keyframes privacyBlink{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 9px 4px rgba(101,255,145,.85)}50%{opacity:.18;transform:scale(.72);box-shadow:0 0 1px 0 rgba(101,255,145,0)}}@media(prefers-reduced-motion:reduce){.privacy-light{animation:privacyBlink 1.2s steps(2,end) infinite}}
+
+/* FOND D'ECRAN COMMUN - HOTEL LE PRESTIGE */
+html { min-height:100%; background:#211c15 !important; }
+body {
+  position:relative;
+  isolation:isolate;
+  background:transparent !important;
+  background-image:none !important;
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  pointer-events:none;
+  background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1600") center center/cover no-repeat;
+}
+body::after {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(110deg,rgba(18,15,11,.68),rgba(18,15,11,.38) 55%,rgba(18,15,11,.48));
+}
+@media print {
+  html, body { background:#fff !important; }
+  body::before, body::after { display:none !important; }
+}
+
 </style></head>
 <body><div class="layout">
 
