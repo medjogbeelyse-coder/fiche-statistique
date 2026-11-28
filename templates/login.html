@@ -3,270 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101b16">
-    <title>Connexion Gérant - Hôtel Le Prestige</title>
+    <meta name="theme-color" content="#17130e">
+    <title>Espace gérant | Hôtel Le Prestige</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
+        * { box-sizing: border-box; }
         :root {
-            --vert: #4caa78;
-            --vert-fonce: #26764e;
-            --texte: #26332d;
-            --gris: #89928d;
-            --bord: #e5e9e6;
+            --or: #c6a66b;
+            --or-clair: #e6d2a7;
+            --nuit: #17130e;
+            --encre: #28231c;
+            --muet: #81796d;
         }
-
-        html, body { width: 100%; min-height: 100%; }
-
+        html, body { min-height: 100%; margin: 0; }
         body {
             min-height: 100vh;
             min-height: 100svh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.08fr) minmax(390px, .92fr);
+            background: var(--nuit);
+            color: white;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .visual {
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(17,14,10,.12) 0%, rgba(17,14,10,.08) 42%, rgba(17,14,10,.78) 100%),
+                linear-gradient(90deg, rgba(17,14,10,.16), transparent 75%),
+                url('https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=2000') center/cover no-repeat;
+        }
+        .brand {
+            position: absolute;
+            top: clamp(28px, 5vw, 62px);
+            left: clamp(28px, 5vw, 64px);
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            padding: clamp(18px, 7vw, 100px);
-            overflow-x: hidden;
-            font-family: 'Inter', sans-serif;
-            color: var(--texte);
-            background-color: #101b16;
-            background-image:
-                linear-gradient(90deg, rgba(5, 16, 11, .42) 0%, rgba(5, 16, 11, .10) 58%, rgba(5, 16, 11, .08) 100%),
-                url('https://images.pexels.com/photos/3770110/pexels-photo-3770110.jpeg?auto=compress&cs=tinysrgb&w=2200');
-            background-position: center center;
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-attachment: scroll;
+            gap: 14px;
         }
-
-        .login-box {
-            position: relative;
-            z-index: 1;
-            width: min(42vw, 390px);
-            min-width: 310px;
-            padding: clamp(30px, 4vw, 48px);
-            background: rgba(255, 255, 255, .98);
-            border: 1px solid rgba(255, 255, 255, .9);
-            border-radius: 17px;
-            box-shadow: 0 18px 55px rgba(0, 0, 0, .25);
-            text-align: center;
-            animation: entree .65s ease-out both;
+        .brand-mark {
+            width: 48px; height: 48px;
+            display: grid; place-items: center;
+            border: 1px solid rgba(230,210,167,.8);
+            color: var(--or-clair);
+            font: 600 21px 'Playfair Display', serif;
         }
-
-        @keyframes entree {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
+        .brand-name { font: 600 17px 'Playfair Display', serif; letter-spacing: 1.6px; }
+        .brand-sub { margin-top: 4px; color: rgba(255,255,255,.68); font-size: 9px; letter-spacing: 3px; text-transform: uppercase; }
+        .visual-copy {
+            position: absolute;
+            left: clamp(28px, 5vw, 64px);
+            right: 36px;
+            bottom: clamp(38px, 7vw, 82px);
+            max-width: 590px;
         }
-
-        .monogramme {
-            width: 54px;
-            height: 54px;
-            margin: 0 auto 18px;
-            display: grid;
-            place-items: center;
-            border: 1px solid #dcebe1;
-            border-radius: 12px;
-            color: #fff;
-            background: var(--vert);
-            font-family: 'Fraunces', serif;
-            font-size: 1.2rem;
-            letter-spacing: 1px;
+        .eyebrow { color: var(--or-clair); font-size: 10px; font-weight: 700; letter-spacing: 3.5px; text-transform: uppercase; }
+        .visual h1 {
+            margin: 18px 0 14px;
+            font: 500 clamp(38px, 5vw, 66px)/1.08 'Playfair Display', serif;
+            letter-spacing: -.8px;
         }
-
-        h1 {
-            color: #202b25;
-            font-family: 'Fraunces', serif;
-            font-size: clamp(1.5rem, 3vw, 1.85rem);
-            font-weight: 600;
-            line-height: 1.2;
-            margin-bottom: 10px;
-        }
-
-        .divider {
+        .visual-copy p { max-width: 430px; color: rgba(255,255,255,.78); font-size: 14px; line-height: 1.8; }
+        .side {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 11px;
-            margin-bottom: 27px;
+            padding: clamp(28px, 5vw, 72px);
+            background: #f8f6f1;
+            color: var(--encre);
         }
-
-        .divider::before, .divider::after {
-            content: '';
-            width: 30px;
-            height: 1px;
-            background: #dfe5e1;
+        .login-card { width: 100%; max-width: 410px; }
+        .small-mark {
+            width: 44px; height: 44px;
+            display: grid; place-items: center;
+            margin-bottom: 34px;
+            border: 1px solid #d7c49e;
+            color: #9a7943;
+            font: 600 18px 'Playfair Display', serif;
         }
-
-        .divider span {
-            color: #6c927a;
-            font-size: .72rem;
-            font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
+        .kicker { color: #9a7943; font-size: 10px; font-weight: 700; letter-spacing: 2.8px; text-transform: uppercase; }
+        h2 { margin: 12px 0 9px; font: 600 clamp(30px, 3vw, 38px)/1.18 'Playfair Display', serif; }
+        .intro { margin: 0 0 34px; color: #81796d; font-size: 13px; line-height: 1.7; }
+        .error {
+            margin-bottom: 20px; padding: 12px 14px;
+            border: 1px solid #e8c7c2; background: #fff1ef;
+            color: #963d32; font-size: 13px; line-height: 1.5;
         }
-
-        .erreur {
-            margin-bottom: 20px;
-            padding: 12px 14px;
-            border: 1px solid #f1c7c7;
-            border-radius: 8px;
-            background: #fff3f3;
-            color: #9c2929;
-            font-size: .88rem;
-            text-align: left;
-        }
-
-        .form-group { margin-bottom: 18px; text-align: left; }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #52635a;
-            font-size: .76rem;
-            font-weight: 600;
-        }
-
-        .form-group input {
-            width: 100%;
-            min-height: 48px;
-            padding: 12px 13px;
-            border: 1px solid var(--bord);
-            border-radius: 7px;
-            background: #fff;
-            color: var(--texte);
-            font: 400 .94rem 'Inter', sans-serif;
+        .field { margin-bottom: 21px; }
+        label { display: block; margin-bottom: 9px; color: #514a40; font-size: 12px; font-weight: 700; }
+        input {
+            width: 100%; min-height: 53px; padding: 0 15px;
+            border: 1px solid #ded9cf; border-radius: 2px;
+            background: #fff; color: #28231c; font: 14px 'DM Sans', sans-serif;
             transition: border-color .2s, box-shadow .2s;
         }
-
-        .form-group input::placeholder { color: #aeb7b1; }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #69ad84;
-            box-shadow: 0 0 0 3px rgba(76, 170, 120, .12);
+        input::placeholder { color: #aaa397; }
+        input:focus { outline: none; border-color: #b4935c; box-shadow: 0 0 0 3px rgba(180,147,92,.13); }
+        .submit {
+            width: 100%; min-height: 54px; margin-top: 8px;
+            border: 1px solid #9d7d4b; border-radius: 2px;
+            background: #211c15; color: #f4e5c5;
+            cursor: pointer; font: 700 11px 'DM Sans', sans-serif;
+            letter-spacing: 2px; text-transform: uppercase;
+            transition: background .2s, transform .2s;
         }
-
-        .btn {
-            width: 100%;
-            min-height: 49px;
-            margin-top: 3px;
-            padding: 13px 18px;
-            border: 0;
-            border-radius: 7px;
-            background: var(--vert);
-            color: #fff;
-            cursor: pointer;
-            font: 700 .85rem 'Inter', sans-serif;
-            letter-spacing: .3px;
-            transition: background .2s, transform .15s;
+        .submit:hover { background: #3a3021; transform: translateY(-1px); }
+        .submit:focus-visible, input:focus-visible { outline: 3px solid rgba(180,147,92,.45); outline-offset: 3px; }
+        .secure { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 25px; color: #928a7d; font-size: 10px; }
+        .secure span { color: #9a7943; font-size: 14px; }
+        .footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid #e8e3d9; color: #a39b8f; font-size: 10px; line-height: 1.7; text-align: center; }
+        @media (max-width: 820px) {
+            body { display: flex; flex-direction: column; }
+            .visual { min-height: 34vh; min-height: 34svh; }
+            .brand { top: 22px; left: 22px; }
+            .brand-mark { width: 40px; height: 40px; }
+            .visual-copy { left: 24px; bottom: 22px; }
+            .visual h1 { margin: 9px 0 5px; font-size: clamp(28px, 7vw, 42px); }
+            .visual-copy p { display: none; }
+            .eyebrow { font-size: 9px; letter-spacing: 2px; }
+            .side { flex: 1; padding: 34px 24px 28px; }
+            .login-card { max-width: 440px; }
+            .small-mark { display: none; }
+            .intro { margin-bottom: 25px; }
+            .footer { margin-top: 30px; }
         }
-
-        .btn:hover { background: var(--vert-fonce); }
-        .btn:active { transform: translateY(1px); }
-
-        .btn:focus-visible, input:focus-visible {
-            outline: 3px solid rgba(76, 170, 120, .45);
-            outline-offset: 3px;
+        @media (max-width: 420px) {
+            .visual { min-height: 30vh; min-height: 30svh; }
+            .brand-name { font-size: 14px; }
+            .side { padding: 28px 22px 24px; }
+            h2 { font-size: 30px; }
         }
-
-        .footer {
-            margin-top: 23px;
-            color: var(--gris);
-            font-size: .7rem;
-            line-height: 1.7;
-        }
-
-        @media (max-width: 700px) {
-            body {
-                justify-content: center;
-                padding: 22px 16px;
-                background-image:
-                    linear-gradient(90deg, rgba(5, 16, 11, .25), rgba(5, 16, 11, .22)),
-                    url('https://images.pexels.com/photos/3770110/pexels-photo-3770110.jpeg?auto=compress&cs=tinysrgb&w=1400');
-                background-position: 58% center;
-                background-size: cover;
-            }
-
-            .login-box {
-                width: min(86vw, 370px);
-                min-width: 0;
-                padding: 30px 25px 26px;
-                border-radius: 14px;
-                background: rgba(255, 255, 255, .98);
-            }
-
-            .monogramme { width: 49px; height: 49px; margin-bottom: 15px; }
-            .divider { margin-bottom: 23px; }
-            .form-group { margin-bottom: 16px; }
-            .footer { margin-top: 20px; }
-        }
-
-        @media (max-width: 360px) {
-            body { padding: 14px 12px; }
-            .login-box { width: 100%; padding: 25px 20px 22px; }
-            h1 { font-size: 1.42rem; }
-        }
-
-        @media (max-height: 650px) and (min-width: 701px) {
-            body { padding-top: 16px; padding-bottom: 16px; }
-            .login-box { padding-top: 24px; padding-bottom: 22px; }
-            .monogramme { width: 44px; height: 44px; margin-bottom: 12px; }
-            .divider { margin-bottom: 18px; }
-            .form-group { margin-bottom: 13px; }
-            .footer { margin-top: 15px; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
-            }
+            *, *::before, *::after { transition-duration: .01ms !important; }
         }
     </style>
 </head>
 <body>
-    <main class="login-box">
-        <div class="monogramme" aria-hidden="true">LP</div>
-
-        <h1>Hôtel Le Prestige</h1>
-        <div class="divider"><span>Espace gérant</span></div>
-
-        {% if erreur %}
-            <div class="erreur" role="alert">{{ erreur }}</div>
-        {% endif %}
-
-        <form method="POST">
-            <div class="form-group">
-                <label for="gerant_nom">Nom du gérant</label>
-                <input
-                    type="text"
-                    id="gerant_nom"
-                    name="gerant_nom"
-                    placeholder="Saisissez votre nom"
-                    autocomplete="username"
-                    required>
+    <section class="visual" aria-label="Présentation de l'hôtel">
+        <div class="brand">
+            <div class="brand-mark">LP</div>
+            <div>
+                <div class="brand-name">HÔTEL LE PRESTIGE</div>
+                <div class="brand-sub">Maradi · Niger</div>
             </div>
+        </div>
+        <div class="visual-copy">
+            <div class="eyebrow">L'excellence de l'accueil</div>
+            <h1>Le confort se vit.<br>L'excellence se gère.</h1>
+            <p>Un espace dédié à celles et ceux qui font vivre chaque jour l'expérience Le Prestige.</p>
+        </div>
+    </section>
 
-            <div class="form-group">
-                <label for="mot_de_passe">Mot de passe administrateur</label>
-                <input
-                    type="password"
-                    id="mot_de_passe"
-                    name="mot_de_passe"
-                    placeholder="Saisissez votre mot de passe"
-                    autocomplete="current-password"
-                    required>
-            </div>
+    <main class="side">
+        <div class="login-card">
+            <div class="small-mark" aria-hidden="true">LP</div>
+            <div class="kicker">Espace professionnel</div>
+            <h2>Bienvenue</h2>
+            <p class="intro">Connectez-vous à votre espace de gestion pour accéder aux activités de l'hôtel.</p>
 
-            <button type="submit" class="btn">Se connecter</button>
-        </form>
+            {% if erreur %}
+                <div class="error" role="alert">{{ erreur }}</div>
+            {% endif %}
 
-        <div class="footer">
-            © {{ now().year if now else "2026" }} Hôtel Le Prestige<br>
-            Accès réservé au personnel autorisé.
+            <form method="POST">
+                <div class="field">
+                    <label for="gerant_nom">Nom du gérant</label>
+                    <input type="text" id="gerant_nom" name="gerant_nom"
+                           placeholder="Saisissez votre nom" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="mot_de_passe">Mot de passe administrateur</label>
+                    <input type="password" id="mot_de_passe" name="mot_de_passe"
+                           placeholder="Saisissez votre mot de passe" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="submit">Accéder à mon espace</button>
+            </form>
+
+            <div class="secure"><span>◆</span> Accès sécurisé · Personnel autorisé</div>
+            <div class="footer">© {{ now().year if now else "2026" }} Hôtel Le Prestige<br>Maradi, Niger</div>
         </div>
     </main>
 </body>
