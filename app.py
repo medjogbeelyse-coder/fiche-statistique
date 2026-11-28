@@ -10,6 +10,7 @@ import hmac
 import calendar
 import unicodedata
 from datetime import datetime, timedelta, timezone
+import requests
 from flask import Flask, render_template, request, redirect, url_for, session, make_response, flash, jsonify, abort
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
@@ -89,6 +90,13 @@ class FicheClient(db.Model):
     cloudinary_id = db.Column(db.String(150))
     date_creation = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
+
+class TelegramMonthlyDispatch(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    month_key = db.Column(db.String(7), unique=True, nullable=False)
+    sent_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    fiche_count = db.Column(db.Integer, default=0, nullable=False)
+
 # ============================================================
 # ===== UTILITAIRES & LOGIQUE MÉTIER =========================
 # ============================================================
@@ -107,6 +115,79 @@ def format_date_fr(date_str):
         return datetime.strptime(str(date_str), '%Y-%m-%d').strftime('%d-%m-%Y')
     except Exception:
         return str(date_str)
+
+
+def telegram_configure():
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    return token, chat_id
+
+
+def telegram_envoyer_message(texte):
+    token, chat_id = telegram_configure()
+    if not token or not chat_id:
+        raise RuntimeError("Configuration Telegram absente")
+    response = requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data={"chat_id": chat_id, "text": texte},
+        timeout=20
+    )
+    response.raise_for_status()
+    resultat = response.json()
+    if not resultat.get("ok"):
+        raise RuntimeError("Telegram a refusé le message")
+    return resultat
+
+
+def telegram_envoyer_pdf(nom_fichier, contenu_pdf, legende):
+    token, chat_id = telegram_configure()
+    if not token or not chat_id:
+        raise RuntimeError("Configuration Telegram absente")
+    response = requests.post(
+        f"https://api.telegram.org/bot{token}/sendDocument",
+        data={"chat_id": chat_id, "caption": legende[:900]},
+        files={"document": (nom_fichier, contenu_pdf, "application/pdf")},
+        timeout=60
+    )
+    response.raise_for_status()
+    resultat = response.json()
+    if not resultat.get("ok"):
+        raise RuntimeError("Telegram a refusé le document")
+    return resultat
+
+
+def telegram_notifier_nouvelle_fiche(fiche):
+    champs = [
+        ("Nom", fiche.nom), ("Prénom", fiche.prenom),
+        ("Nationalité", fiche.nationalite),
+        ("Date de naissance", fiche.date_naissance),
+        ("Lieu de naissance", fiche.lieu_naissance),
+        ("Profession", fiche.profession), ("Téléphone", fiche.telephone),
+        ("Domicile habituel", fiche.domicile_habituel),
+        ("Provenance", fiche.provenance), ("Destination", fiche.destination),
+        ("Mode de transport", fiche.mode_transport),
+        ("Immatriculation", fiche.immatriculation),
+        ("Type de pièce", fiche.type_piece), ("Numéro de pièce", fiche.num_piece),
+        ("Date de délivrance", fiche.date_delivrance),
+        ("Lieu de délivrance", fiche.lieu_delivrance),
+        ("Chambre", fiche.chambre_num), ("Hôtel", fiche.hotel),
+        ("Gérant", fiche.gerant),
+        ("Date d'arrivée", format_date_fr(fiche.date_arrivee)),
+        ("Date de départ", format_date_fr(fiche.date_depart)),
+    ]
+    lignes = ["NOUVELLE FICHE CLIENT - HÔTEL LE PRESTIGE", f"Référence : {fiche.id}"]
+    lignes.extend(f"{libelle} : {valeur or 'Non renseigné'}" for libelle, valeur in champs)
+    telegram_envoyer_message("\\n".join(lignes))
+
+
+def mois_precedent_intervalle_utc():
+    maintenant_local = datetime.now(timezone(timedelta(hours=1)))
+    debut_mois_courant = maintenant_local.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    fin_precedent = debut_mois_courant.astimezone(timezone.utc).replace(tzinfo=None)
+    debut_precedent_local = (debut_mois_courant - timedelta(days=1)).replace(day=1)
+    debut_precedent = debut_precedent_local.astimezone(timezone.utc).replace(tzinfo=None)
+    return debut_precedent, fin_precedent, debut_precedent_local
+
 
 # Filtre Jinja : {{ fiche.date_arrivee|fr }} -> affiche en JJ-MM-AAAA dans les templates
 app.jinja_env.filters['fr'] = format_date_fr
@@ -720,7 +801,12 @@ def fiche():
             db.session.add(nouvelle_fiche)
             db.session.commit()
 
-            flash("Fiche client enregistrée et PDF Cloudinary généré avec succès !", "success")
+            try:
+                telegram_notifier_nouvelle_fiche(nouvelle_fiche)
+                flash("Fiche client enregistrée et envoyée sur Telegram.", "success")
+            except Exception as telegram_erreur:
+                app.logger.error("Échec notification Telegram fiche #%s : %s", nouvelle_fiche.id, type(telegram_erreur).__name__)
+                flash("Fiche enregistrée, mais l'envoi Telegram a échoué.", "warning")
             return redirect(url_for('pdfs'))
 
         except Exception as e:
@@ -728,6 +814,53 @@ def fiche():
             return render_template('fiche.html', erreur=f"Erreur lors de l'enregistrement : {str(e)}")
 
     return render_template('fiche.html', erreur=None)
+
+@app.route('/api/telegram/monthly-report', methods=['GET'])
+def telegram_rapport_mensuel():
+    secret = os.environ.get("CRON_SECRET", "").strip()
+    authorization = request.headers.get("Authorization", "")
+    if not secret or not hmac.compare_digest(authorization, f"Bearer {secret}"):
+        abort(401)
+
+    try:
+        db.create_all()
+        debut_utc, fin_utc, debut_local = mois_precedent_intervalle_utc()
+        mois_cible = debut_local.strftime("%Y-%m")
+        deja_envoye = TelegramMonthlyDispatch.query.filter_by(month_key=mois_cible).first()
+        if deja_envoye:
+            return jsonify({"ok": True, "message": "Rapport déjà envoyé", "mois": mois_cible, "fiches": deja_envoye.fiche_count})
+
+        fiches = FicheClient.query.filter(
+            FicheClient.date_creation >= debut_utc,
+            FicheClient.date_creation < fin_utc
+        ).order_by(FicheClient.date_creation.asc()).all()
+
+        mois_nom = MOIS_NOMS[debut_local.month]
+        telegram_envoyer_message(
+            f"RAPPORT MENSUEL - HÔTEL LE PRESTIGE\\n"
+            f"Période : {mois_nom} {debut_local.year}\\n"
+            f"Nombre de fiches enregistrées : {len(fiches)}"
+        )
+
+        envoyes = 0
+        for fiche_client in fiches:
+            pdf = generer_pdf_individuel(fiche_client)
+            contenu = pdf.output()
+            if isinstance(contenu, str):
+                contenu = contenu.encode("latin-1", errors="replace")
+            nom_fichier = f"fiche_{fiche_client.id}_{fiche_client.nom or 'client'}.pdf"
+            legende = f"Fiche client #{fiche_client.id} - {fiche_client.nom or ''} {fiche_client.prenom or ''}"
+            telegram_envoyer_pdf(nom_fichier, contenu, legende)
+            envoyes += 1
+
+        db.session.add(TelegramMonthlyDispatch(month_key=mois_cible, fiche_count=envoyes))
+        db.session.commit()
+        return jsonify({"ok": True, "mois": mois_cible, "fiches_envoyees": envoyes})
+    except Exception as erreur:
+        db.session.rollback()
+        app.logger.error("Échec du rapport Telegram mensuel : %s", type(erreur).__name__)
+        return jsonify({"ok": False, "error": "Échec de l'envoi du rapport mensuel"}), 500
+
 
 @app.route('/pdfs', methods=['GET'])
 def pdfs():
