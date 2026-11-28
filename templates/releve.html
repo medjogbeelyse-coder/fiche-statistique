@@ -582,7 +582,7 @@ body::after {
     <!-- Scripts Chart.js -->
     <script>
         // 1. Graphique de Suivi Financier (CA vs Salaires vs Charges)
-        const monthsLabels = ['Janv', 'Févr', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
+        const financialMonthsLabels = ['Janv', 'Févr', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
         
         const caMonthlyData = {{ ca_12_mois | default([0, 0, 0, 0, 0, stats.chiffre_affaires, 0, 0, 0, 0, 0, 0]) | tojson }};
         const salairesData = Array(12).fill(330000);
@@ -592,7 +592,7 @@ body::after {
         new Chart(ctxFinancial, {
             type: 'line',
             data: {
-                labels: monthsLabels,
+                labels: financialMonthsLabels,
                 datasets: [
                     {
                         label: 'Chiffre d\'Affaires (CA)',
