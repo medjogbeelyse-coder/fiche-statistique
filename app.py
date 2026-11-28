@@ -296,33 +296,44 @@ def calculer_stats_logique(mois, annee):
     fin_mois = datetime(annee, mois, nb_jours).date()
 
     fiches = FicheClient.query.filter(
-        FicheClient.date_arrivee <= fin_mois, FicheClient.date_depart >= debut_mois
+        FicheClient.date_arrivee <= fin_mois,
+        FicheClient.date_depart > debut_mois
     ).all()
+
+    arrivees_jours = [0] * 31
+    sorties_jours = [0] * 31
+    total_arrivees = 0
+    total_sorties = 0
+    durees_sejour = []
+
+    for fiche in fiches:
+        if fiche.date_arrivee and fiche.date_arrivee.year == annee and fiche.date_arrivee.month == mois:
+            arrivees_jours[fiche.date_arrivee.day - 1] += 1
+            total_arrivees += 1
+            if fiche.date_depart and fiche.date_depart > fiche.date_arrivee:
+                durees_sejour.append((fiche.date_depart - fiche.date_arrivee).days)
+
+        if fiche.date_depart and fiche.date_depart.year == annee and fiche.date_depart.month == mois:
+            sorties_jours[fiche.date_depart.day - 1] += 1
+            total_sorties += 1
 
     total_nuitees = sum(
         max((min(f.date_depart, fin_mois + timedelta(days=1)) - max(f.date_arrivee, debut_mois)).days, 0)
-        for f in fiches
+        for f in fiches if f.date_arrivee and f.date_depart
     )
+
     chambres_uniques = set(f.chambre_num for f in fiches if f.chambre_num)
-    chambres_occupees = len(chambres_uniques)
-
-    clients_debut = 0
-    clients_fin = 0
-    for f in fiches:
-        if f.date_arrivee and f.date_arrivee.month == mois and f.date_arrivee.year == annee:
-            if f.date_arrivee.day <= 20:
-                clients_debut += 1
-            else:
-                clients_fin += 1
-
     nationalites_stats = {cat: 0 for cat in LISTE_CATEGORIES}
-    for f in fiches:
-        if f.nationalite:
-            cat = determiner_categorie_contractee(f.nationalite)
-            if cat in nationalites_stats:
-                nationalites_stats[cat] += 1
-            else:
-                nationalites_stats["Reste du monde"] += 1
+    for fiche in fiches:
+        if fiche.nationalite:
+            categorie = determiner_categorie_contractee(fiche.nationalite)
+            nationalites_stats[categorie if categorie in nationalites_stats else "Reste du monde"] += 1
+
+    taux_occupation = round((total_nuitees * 100) / (NB_CHAMBRES * nb_jours), 1) if NB_CHAMBRES * nb_jours else 0
+    ca_estime = total_nuitees * PRIX_NUITEE
+    moyenne_sejour = round(sum(durees_sejour) / len(durees_sejour), 1) if durees_sejour else 0
+    jour_pic = max(range(nb_jours), key=lambda i: arrivees_jours[i]) + 1 if total_arrivees else None
+    nb_jours_pic = arrivees_jours[jour_pic - 1] if jour_pic else 0
 
     return {
         "mois_nom": MOIS_NOMS[mois],
@@ -330,11 +341,18 @@ def calculer_stats_logique(mois, annee):
         "annee": annee,
         "nb_jours": nb_jours,
         "total_nuitees": total_nuitees,
-        "chiffre_affaires": total_nuitees * PRIX_NUITEE,
-        "taux_occupation": round((total_nuitees * 100) / (NB_CHAMBRES * nb_jours), 1) if NB_CHAMBRES * nb_jours > 0 else 0,
-        "chambres_occupees": chambres_occupees,
-        "clients_debut": clients_debut,
-        "clients_fin": clients_fin,
+        "chiffre_affaires": ca_estime,
+        "ca_estime": True,
+        "taux_occupation": taux_occupation,
+        "chambres_occupees": len(chambres_uniques),
+        "total_arrivees": total_arrivees,
+        "total_sorties": total_sorties,
+        "total_clients_presents": len(fiches),
+        "moyenne_sejour": moyenne_sejour,
+        "jour_pic_arrivees": jour_pic,
+        "nb_arrivees_jour_pic": nb_jours_pic,
+        "entrees_jours": arrivees_jours,
+        "sorties_jours": sorties_jours,
         "nationalites": nationalites_stats
     }
 
@@ -752,7 +770,6 @@ def releve():
         annee = int(request.form.get('annee'))
         mois = int(request.form.get('mois'))
         hotel = request.form.get('hotel', 'HOTEL LE PRESTIGE')
-
         pdf = generer_pdf_mensuel_double(mois, annee, pays, hotel)
         return pdf_response(pdf, f"releve_mensuel_double_{mois}_{annee}.pdf")
 
@@ -762,21 +779,28 @@ def releve():
 
     stats_data = calculer_stats_logique(mois, annee)
     total_voyageurs = sum(stats_data["nationalites"].values())
-
-    entrees_jours = stats_data.get('entrees_jours', [2, 1, 0, 4, 3, 1, 0, 5, 2, 1, 0, 3, 4, 2, 1, 0, 2, 3, 1, 4, 2, 0, 1, 3, 2, 1, 0, 2, 1, 3, 1])
-    sorties_jours = stats_data.get('sorties_jours', [1, 2, 1, 2, 3, 2, 0, 3, 3, 1, 1, 2, 3, 3, 1, 0, 1, 2, 2, 3, 1, 1, 0, 2, 3, 1, 1, 1, 2, 2, 1])
+    entrees_jours = stats_data["entrees_jours"]
+    sorties_jours = stats_data["sorties_jours"]
 
     mois_prec = 12 if mois == 1 else mois - 1
     annee_prec = annee - 1 if mois == 1 else annee
     stats_prec = calculer_stats_logique(mois_prec, annee_prec)
     total_voyageurs_prec = sum(stats_prec["nationalites"].values())
-    variation_voyageurs = round(((total_voyageurs - total_voyageurs_prec) / total_voyageurs_prec) * 100, 1) if total_voyageurs_prec > 0 else 0.0
+
+    variation_ca = round(((stats_data["chiffre_affaires"] - stats_prec["chiffre_affaires"]) / stats_prec["chiffre_affaires"]) * 100, 1) if stats_prec["chiffre_affaires"] else None
+    variation_occupation = round(stats_data["taux_occupation"] - stats_prec["taux_occupation"], 1)
+    variation_voyageurs = round(((total_voyageurs - total_voyageurs_prec) / total_voyageurs_prec) * 100, 1) if total_voyageurs_prec else None
+
+    ca_12_mois = [calculer_stats_logique(m, annee)["chiffre_affaires"] for m in range(1, 13)]
 
     return render_template(
         'releve.html',
         stats=stats_data,
         total_voyageurs=total_voyageurs,
         variation_voyageurs=variation_voyageurs,
+        variation_ca=variation_ca,
+        variation_occupation=variation_occupation,
+        ca_12_mois=ca_12_mois,
         entrees_jours=entrees_jours,
         sorties_jours=sorties_jours
     )
