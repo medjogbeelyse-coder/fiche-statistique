@@ -329,6 +329,18 @@
             .chart-container { height:250px; }
         }
 
+    
+        .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px}
+        .kpi-card{background:rgba(255,253,247,.98);border:1px solid #e6dac5;border-top:3px solid #b9965c;border-radius:13px;padding:18px;box-shadow:0 7px 20px rgba(67,52,30,.055);min-width:0}
+        .kpi-label{display:block;color:#786b57;font-size:.76rem;font-weight:700;line-height:1.4;min-height:32px}
+        .kpi-card strong{display:block;color:#33291e;font:700 clamp(1.2rem,2vw,1.75rem 'Cinzel',serif);margin:8px 0;overflow-wrap:anywhere}
+        .kpi-card small{color:#918675;font-size:.7rem;line-height:1.5}
+        .insight-strip{background:linear-gradient(120deg,#33291e,#59452b);color:#fff8ec;border-radius:14px;padding:22px 25px;margin-bottom:24px;box-shadow:0 9px 22px rgba(48,39,29,.12)}
+        .insight-strip h2{color:#e8cf9f;border:0;padding:0;margin:0 0 8px;font:700 1.08rem 'Cinzel',serif}
+        .insight-strip p{margin:0;color:rgba(255,248,236,.9);line-height:1.8;font-size:.9rem}
+        @media(max-width:1000px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kpi-card{padding:13px}.kpi-label{font-size:.7rem;min-height:28px}.kpi-card small{font-size:.65rem}.insight-strip{padding:17px}}
+
     </style>
 </head>
 <body>
@@ -362,10 +374,41 @@
             <button type="submit" class="btn-action">🔍 Filtrer les Données</button>
         </form>
 
+        <!-- Indicateurs clés calculés à partir des fiches clients -->
+        <section class="kpi-grid">
+            <article class="kpi-card"><span class="kpi-label">Chiffre d'affaires estimé</span><strong>{{ "{:,}".format(stats.chiffre_affaires).replace(',', ' ') }} F</strong><small>{{ stats.total_nuitees }} nuitée(s) × 17 500 F</small></article>
+            <article class="kpi-card"><span class="kpi-label">Taux d'occupation</span><strong>{{ stats.taux_occupation }} %</strong><small>{{ stats.total_nuitees }} nuitées sur {{ 9 * stats.nb_jours }} disponibles</small></article>
+            <article class="kpi-card"><span class="kpi-label">Arrivées du mois</span><strong>{{ stats.total_arrivees }}</strong><small>Clients enregistrés à l'arrivée</small></article>
+            <article class="kpi-card"><span class="kpi-label">Départs du mois</span><strong>{{ stats.total_sorties }}</strong><small>Départs enregistrés</small></article>
+            <article class="kpi-card"><span class="kpi-label">Durée moyenne du séjour</span><strong>{{ stats.moyenne_sejour }} j</strong><small>Sur les séjours avec dates complètes</small></article>
+        </section>
+        <section class="insight-strip">
+            <h2>Lecture rapide de la période</h2>
+            <p>
+                {% if stats.total_arrivees == 0 and stats.total_sorties == 0 %}
+                    Aucun mouvement d'arrivée ou de départ n'est enregistré pour ce mois. Les indicateurs restent à zéro : vérifiez la période sélectionnée ou les fiches saisies.
+                {% else %}
+                    {% if stats.taux_occupation >= 70 %}
+                        L'occupation est élevée ({{ stats.taux_occupation }} %). Il peut être utile d'anticiper la disponibilité des chambres et l'organisation du personnel.
+                    {% elif stats.taux_occupation >= 35 %}
+                        L'occupation est intermédiaire ({{ stats.taux_occupation }} %). Une meilleure conversion des demandes et le suivi des périodes creuses peuvent soutenir l'activité.
+                    {% else %}
+                        L'occupation est faible ({{ stats.taux_occupation }} %). Examinez les jours sans arrivée et les actions commerciales possibles avant de conclure à une baisse de demande.
+                    {% endif %}
+                    {% if variation_occupation > 0 %} Le taux d'occupation progresse de {{ variation_occupation }} point(s) par rapport au mois précédent.
+                    {% elif variation_occupation < 0 %} Le taux d'occupation recule de {{ variation_occupation|abs }} point(s) par rapport au mois précédent.
+                    {% else %} Le taux d'occupation est stable par rapport au mois précédent.{% endif %}
+                {% endif %}
+                {% if stats.jour_pic_arrivees %}
+                    Le jour avec le plus d'arrivées est le {{ stats.jour_pic_arrivees }} ({{ stats.nb_arrivees_jour_pic }} arrivée(s)).
+                {% endif %}
+            </p>
+        </section>
+
         <!-- Section 1 : Graphique de Suivi Financier (Chiffre d'Affaires vs Salaires vs Charges) -->
         <div class="section-box">
-            <h2>📈 Suivi Financier : Chiffre d'Affaires vs Salaires (330 000F) & Charges (255 000F)</h2>
-            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Évolution comparative sur l'année pour analyser la rentabilité mensuelle.</p>
+            <h2>📈 Suivi financier : revenu estimé et seuil de charges de référence</h2>
+            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Évolution mensuelle du revenu estimé à partir des nuitées enregistrées. Les lignes salaires et charges sont des repères fixes indicatifs, pas des dépenses saisies dans l'application.</p>
             <div class="chart-container" style="height: 380px;">
                 <canvas id="financialChart"></canvas>
             </div>
@@ -376,12 +419,12 @@
             <div class="conclusion-box">
                 <strong class="conclusion-title">💡 Interprétation & Analyse Financière ({{ stats.mois_nom }} {{ stats.annee }}) :</strong>
                 <p>
-                    Pour un total de charges fixes et opérationnelles estimées à <strong>585 000 FCFA</strong> (Salaires : 330 000 F + Courant, eau & achats : 255 000 F), 
+                    En prenant comme simple repère un total de charges mensuelles estimées à <strong>585 000 FCFA</strong> (Salaires : 330 000 F + Courant, eau & achats : 255 000 F, montants fixes non issus d'une comptabilité enregistrée), 
                     votre Chiffre d'Affaires du mois s'élève à <strong>{{ "{:,}".format(stats.chiffre_affaires).replace(',', ' ') }} FCFA</strong>. 
                     {% if ecart >= 0 %}
-                        L'activité dégage un excédent net de <strong style="color: #00b894;">+{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong>. Le seuil de rentabilité est atteint et dépassé avec succès.
+                        Le revenu estimé dépasse ce repère de <strong style="color: #00b894;">+{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong>. Cela ne constitue pas un bénéfice comptable : les autres charges et encaissements ne sont pas enregistrés dans cet outil.
                     {% else %}
-                        Il en ressort un écart (déficit temporaire) de <strong style="color: #d63031;">{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong> par rapport au seuil de rentabilité mensuel. Une attention particulière sur le taux d'occupation ou l'optimisation des dépenses est recommandée pour les mois à venir.
+                        Le revenu estimé reste inférieur à ce repère de <strong style="color: #d63031;">{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong> Une attention particulière au taux d'occupation et au suivi réel des dépenses est recommandée.
                     {% endif %}
                 </p>
             </div>
