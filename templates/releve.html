@@ -341,7 +341,21 @@
         @media(max-width:1000px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kpi-card{padding:13px}.kpi-label{font-size:.7rem;min-height:28px}.kpi-card small{font-size:.65rem}.insight-strip{padding:17px}}
 
-    </style>
+    
+        .analytics-heading{margin:28px 0 16px;text-align:center}
+        .analytics-heading h2{font-family:'Cinzel',serif;color:#3b3023;font-size:1.55rem;margin:0 0 7px}
+        .analytics-heading p,.chart-explainer{color:#817461;font-size:.82rem;line-height:1.65}
+        .analytics-grid{align-items:stretch}
+        .analytics-grid .section-box{min-width:0}
+        .analytics-grid .chart-container{height:285px}
+        .analytics-grid .gauge-container{height:210px}
+        .gauge-wrap{position:relative;max-width:310px;margin:8px auto 0}
+        .gauge-value{position:absolute;left:0;right:0;bottom:19px;text-align:center;font:700 2rem 'Cinzel',serif;color:#3b3023}
+        .gauge-value small{font:600 .9rem 'Montserrat',sans-serif;margin-left:3px}
+        .chart-insight{background:#f5efe3;border-left:3px solid #b9965c;border-radius:5px;padding:12px 14px;color:#625541;font-size:.8rem;line-height:1.7;margin:15px 0 0}
+        .rotation-section{margin-top:8px}
+        @media(max-width:700px){.analytics-grid .chart-container{height:245px}.analytics-grid .gauge-container{height:190px}.analytics-heading h2{font-size:1.25rem}}
+</style>
 </head>
 <body>
     <div class="dashboard-container">
@@ -430,66 +444,63 @@
             </div>
         </div>
 
-        <!-- Section 2 Graphiques : Répartition & Rotation -->
-        {% if total_voyageurs > 0 %}
-        <div class="charts-grid">
+        <!-- Analyses statistiques complémentaires -->
+        <section class="analytics-heading">
+            <h2>Analyses statistiques de l'établissement</h2>
+            <p>Lecture des tendances, de l'occupation et des revenus estimés sur l'année sélectionnée.</p>
+        </section>
+
+        <div class="charts-grid analytics-grid">
             <div class="section-box">
-                <h2>📊 Répartition par Nationalité (Anneau)</h2>
-                <div class="chart-container">
-                    <canvas id="doughnutChart"></canvas>
-                </div>
+                <h2>👥 Évolution des arrivées clients sur 12 mois</h2>
+                <p class="chart-explainer">Nombre de clients dont l'arrivée est enregistrée pour chaque mois.</p>
+                <div class="chart-container"><canvas id="clientsEvolutionChart"></canvas></div>
+                <p class="chart-insight">Cette courbe permet de repérer les mois les plus actifs et les périodes où la fréquentation ralentit.</p>
             </div>
             <div class="section-box">
-                <h2>🌐 Analyse en Aires Polaires</h2>
-                <div class="chart-container">
-                    <canvas id="polarChart"></canvas>
+                <h2>🛏️ Jauge du taux d'occupation</h2>
+                <p class="chart-explainer">Part des nuitées disponibles effectivement occupées pendant le mois sélectionné.</p>
+                <div class="gauge-wrap">
+                    <div class="chart-container gauge-container"><canvas id="occupancyGauge"></canvas></div>
+                    <div class="gauge-value">{{ stats.taux_occupation }}<small>%</small></div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Conclusion & Interprétation Nationalités (commune aux 2 diagrammes ci-dessus) -->
-        {% set top_nat = stats.nationalites | dictsort(by='value', reverse=true) | first %}
-        {% set top_pct = (top_nat[1] / total_voyageurs * 100) | round(1) %}
-        {% set nb_nationalites = stats.nationalites.values() | select('gt', 0) | list | length %}
-        <div class="conclusion-box" style="margin-top: -10px; margin-bottom: 30px;">
-            <strong class="conclusion-title">💡 Interprétation & Analyse de la Clientèle :</strong>
-            <p>
-                Sur un total de <strong>{{ total_voyageurs }} voyageur(s)</strong> répartis sur <strong>{{ nb_nationalites }} catégorie(s)</strong> de provenance, 
-                <strong>{{ top_nat[0] }}</strong> constitue la clientèle dominante avec <strong>{{ top_nat[1] }} client(s)</strong> (soit <strong>{{ top_pct }} %</strong> du total). 
-                {% if top_pct > 60 %}
-                    La clientèle est fortement concentrée sur cette provenance : une diversification des canaux de réservation pourrait réduire ce risque de dépendance.
-                {% else %}
-                    La répartition reste relativement diversifiée, ce qui limite la dépendance à une seule origine de clientèle.
-                {% endif %}
-            </p>
-        </div>
-
-        <div class="section-box">
-            <h2>🔄 Taux de Rotation : Entrées vs Sorties Journalières</h2>
-            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Arrivées et Sorties journalières.</p>
-            <div class="chart-container" style="height: 350px;">
-                <canvas id="rotationChart"></canvas>
-            </div>
-
-            <!-- Conclusion & Interprétation Rotation -->
-            {% set total_entrees = entrees_jours | sum %}
-            {% set total_sorties = sorties_jours | sum %}
-            {% set solde_rotation = total_entrees - total_sorties %}
-            <div class="conclusion-box">
-                <strong class="conclusion-title">💡 Interprétation & Analyse de la Rotation :</strong>
-                <p>
-                    Le mois comptabilise <strong>{{ total_entrees }} entrée(s)</strong> pour <strong>{{ total_sorties }} sortie(s)</strong>. 
-                    {% if solde_rotation > 0 %}
-                        Le solde est positif de <strong style="color: #00b894;">+{{ solde_rotation }}</strong>, traduisant une hausse du nombre de clients hébergés en fin de période.
-                    {% elif solde_rotation < 0 %}
-                        Le solde est négatif de <strong style="color: #d63031;">{{ solde_rotation }}</strong>, traduisant une baisse du nombre de clients hébergés en fin de période.
-                    {% else %}
-                        Le solde est équilibré : le nombre de clients hébergés reste stable sur le mois.
+                <p class="chart-insight">
+                    {% if stats.taux_occupation >= 70 %}Occupation élevée : surveillez les disponibilités et anticipez les réservations.
+                    {% elif stats.taux_occupation >= 35 %}Occupation intermédiaire : les périodes creuses restent une piste d'amélioration.
+                    {% else %}Occupation faible : examinez les jours peu fréquentés et les possibilités de renforcer les réservations.
                     {% endif %}
                 </p>
             </div>
+            <div class="section-box">
+                <h2>💰 Chiffre d'affaires mensuel estimé</h2>
+                <p class="chart-explainer">Recettes estimées à partir des nuitées enregistrées, au tarif de référence de 17 500 F par nuitée.</p>
+                <div class="chart-container"><canvas id="revenueBarChart"></canvas></div>
+                <p class="chart-insight">Les mois sans barre correspondent à des mois pour lesquels aucune nuitée facturable n'est calculée à partir des fiches.</p>
+            </div>
+            <div class="section-box">
+                <h2>📈 Tendance du chiffre d'affaires</h2>
+                <p class="chart-explainer">Évolution mensuelle du revenu estimé sur les douze mois de l'année.</p>
+                <div class="chart-container"><canvas id="revenueTrendChart"></canvas></div>
+                <p class="chart-insight">
+                    {% if variation_ca is not none and variation_ca > 0 %}Le revenu estimé progresse de {{ variation_ca }} % par rapport au mois précédent.
+                    {% elif variation_ca is not none and variation_ca < 0 %}Le revenu estimé recule de {{ variation_ca|abs }} % par rapport au mois précédent.
+                    {% else %}La comparaison avec le mois précédent n'est pas disponible faute de revenu de référence antérieur.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="section-box waterfall-section">
+                <h2>🧾 Analyse en cascade : revenus et charges de référence</h2>
+                <p class="chart-explainer">Décomposition indicative du revenu estimé du mois, puis déduction des deux repères de charges fixes.</p>
+                <div class="chart-container"><canvas id="waterfallChart"></canvas></div>
+                <p class="chart-insight">Les salaires (330 000 F) et les charges courantes (255 000 F) sont des repères fixes, pas des dépenses comptables saisies. Le solde affiché n'est donc pas un bénéfice net.</p>
+            </div>
         </div>
-        {% endif %}
+
+        <div class="section-box rotation-section">
+            <h2>🔄 Rotation journalière : arrivées et départs</h2>
+            <p class="chart-explainer">Comparaison des mouvements de clients jour par jour pendant la période sélectionnée.</p>
+            <div class="chart-container" style="height:350px;"><canvas id="rotationChart"></canvas></div>
+        </div>
 
         <!-- Tableau Détaillé des Flux -->
         <div class="section-box">
@@ -609,132 +620,102 @@
         });
     </script>
 
-    {% if total_voyageurs > 0 %}
     <script>
-        const rawData = {{ stats.nationalites | tojson }};
-        const labels = [];
-        const dataValues = [];
-        
-        for (const [key, val] of Object.entries(rawData)) {
-            if (val > 0) {
-                labels.push(key);
-                dataValues.push(val);
+        const monthsLabels = {{ mois_labels | tojson }};
+        const clientsData = {{ clients_12_mois | tojson }};
+        const revenueData = {{ ca_12_mois | tojson }};
+        const occupancyData = {{ occupation_12_mois | tojson }};
+        const selectedOccupancy = Math.max(0, Math.min(100, Number({{ stats.taux_occupation | tojson }})));
+        const money = value => Number(value || 0).toLocaleString('fr-FR') + ' F';
+
+        new Chart(document.getElementById('clientsEvolutionChart'), {
+            type: 'line',
+            data: { labels: monthsLabels, datasets: [{
+                label: 'Arrivées clients', data: clientsData,
+                borderColor: '#b9965c', backgroundColor: 'rgba(185,150,92,.16)',
+                fill: true, tension: .35, borderWidth: 3, pointRadius: 4
+            }]},
+            options: { responsive:true, maintainAspectRatio:false,
+                scales:{ y:{beginAtZero:true,ticks:{precision:0}}, x:{grid:{display:false}} },
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y+' client(s)'}}}
             }
-        }
+        });
 
-        const customColors = [
-            '#c5a059', '#2c2c2c', '#48dbfb', '#7ed6df', '#0be881', 
-            '#f5cd79', '#f8a5c2', '#63cdda', '#ea8685', '#596275', '#3498db', '#e74c3c',
-            '#e1b12c', '#44bd32', '#009432', '#686de0', '#30336b', '#7f8c8d'
-        ];
-
-        // 2. Graphique en Anneau (Doughnut)
-        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
-        new Chart(ctxDoughnut, {
+        new Chart(document.getElementById('occupancyGauge'), {
             type: 'doughnut',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: dataValues,
-                    backgroundColor: customColors.slice(0, labels.length),
-                    borderWidth: 2,
-                    borderColor: '#fdfaf1'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { boxWidth: 12, font: { size: 11, family: "'Montserrat', sans-serif" } }
-                    }
-                }
+            data: { labels:['Occupé','Disponible'], datasets:[{
+                data:[selectedOccupancy,100-selectedOccupancy],
+                backgroundColor:['#b9965c','#e9e1d3'], borderWidth:0, hoverOffset:0
+            }]},
+            options:{responsive:true,maintainAspectRatio:false,cutout:'78%',
+                rotation:-90,circumference:180,
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+' : '+c.parsed.toFixed(1)+' %'}}}
             }
         });
 
-        // 3. Graphique en Aires Polaires (Polar Area)
-        const ctxPolar = document.getElementById('polarChart').getContext('2d');
-        new Chart(ctxPolar, {
-            type: 'polarArea',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: dataValues,
-                    backgroundColor: customColors.slice(0, labels.length),
-                    borderWidth: 1,
-                    borderColor: '#fdfaf1'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    r: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { boxWidth: 12, font: { size: 11, family: "'Montserrat', sans-serif" } }
-                    }
-                }
+        new Chart(document.getElementById('revenueBarChart'), {
+            type:'bar',
+            data:{labels:monthsLabels,datasets:[{
+                label:'Revenu estimé',data:revenueData,backgroundColor:'#b9965c',
+                borderRadius:7,maxBarThickness:38
+            }]},
+            options:{responsive:true,maintainAspectRatio:false,
+                scales:{y:{beginAtZero:true,ticks:{callback:value=>money(value)}},x:{grid:{display:false}}},
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.parsed.y)}}}
             }
         });
 
-        // 4. Graphique de Rotation : Entrées vs Sorties
-        const daysLabels = Array.from({length: 31}, (_, i) => i + 1);
-        const entreesData = {{ entrees_jours | tojson }};
-        const sortiesData = {{ sorties_jours | tojson }};
+        new Chart(document.getElementById('revenueTrendChart'), {
+            type:'line',
+            data:{labels:monthsLabels,datasets:[{
+                label:'Revenu estimé',data:revenueData,borderColor:'#4e4030',
+                backgroundColor:'rgba(185,150,92,.18)',fill:true,tension:.32,
+                borderWidth:3,pointRadius:4,pointBackgroundColor:'#b9965c'
+            }]},
+            options:{responsive:true,maintainAspectRatio:false,
+                scales:{y:{beginAtZero:true,ticks:{callback:value=>money(value)}},x:{grid:{display:false}}},
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.parsed.y)}}}
+            }
+        });
 
-        const ctxRotation = document.getElementById('rotationChart').getContext('2d');
-        new Chart(ctxRotation, {
-            type: 'bar',
-            data: {
-                labels: daysLabels,
-                datasets: [
-                    {
-                        label: '📥 Entrées (Arrivées)',
-                        data: entreesData,
-                        backgroundColor: '#2c2c2c',
-                        borderColor: '#1a1a1a',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    },
-                    {
-                        label: '📤 Sorties (Départs)',
-                        data: sortiesData,
-                        backgroundColor: '#c5a059',
-                        borderColor: '#b38f48',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { 
-                        beginAtZero: true, 
-                        ticks: { stepSize: 1 },
-                        title: { display: true, text: 'Nombre de clients' }
-                    },
-                    x: { 
-                        title: { display: true, text: 'Jour du mois' } 
-                    }
-                },
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        labels: { font: { size: 12, family: "'Montserrat', sans-serif" } }
-                    }
-                }
+        const revenue = Number({{ stats.chiffre_affaires | tojson }});
+        const salaries = 330000, operating = 255000;
+        const afterSalaries = revenue - salaries;
+        const afterAllReference = revenue - salaries - operating;
+        new Chart(document.getElementById('waterfallChart'), {
+            type:'bar',
+            data:{labels:['Revenu estimé','Salaires','Charges courantes','Solde indicatif'],
+                datasets:[{
+                    label:'Montant en FCFA',
+                    data:[
+                        [0,revenue],
+                        [Math.min(revenue,afterSalaries),Math.max(revenue,afterSalaries)],
+                        [Math.min(afterSalaries,afterAllReference),Math.max(afterSalaries,afterAllReference)],
+                        [0,afterAllReference]
+                    ],
+                    backgroundColor:['#b9965c','#b85c52','#7b8790',afterAllReference>=0?'#56856b':'#b85c52'],
+                    borderRadius:5,borderSkipped:false
+                }]},
+            options:{responsive:true,maintainAspectRatio:false,indexAxis:'x',
+                scales:{y:{ticks:{callback:value=>money(value)}},x:{grid:{display:false}}},
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{
+                    const pair=c.raw; return ' '+money(Math.abs(pair[1]-pair[0]));
+                }}}}
+            }
+        });
+
+        const dayLabels = Array.from({length:31},(_,i)=>i+1);
+        new Chart(document.getElementById('rotationChart'), {
+            type:'bar',
+            data:{labels:dayLabels,datasets:[
+                {label:'Arrivées',data:{{ entrees_jours | tojson }},backgroundColor:'#4e4030',borderRadius:3},
+                {label:'Départs',data:{{ sorties_jours | tojson }},backgroundColor:'#b9965c',borderRadius:3}
+            ]},
+            options:{responsive:true,maintainAspectRatio:false,
+                scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{grid:{display:false},title:{display:true,text:'Jour du mois'}}},
+                plugins:{legend:{position:'top'}}
             }
         });
     </script>
-    {% endif %}
 </body>
 </html>
