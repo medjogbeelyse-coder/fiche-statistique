@@ -151,9 +151,9 @@
         <div class="user-area">
             <div class="user-copy">
                 <div class="user-label">Espace gérance</div>
-                <div class="user-name">{{ session.get('prenom_gerant', '') }} {{ session.get('nom_gerant', '') }}</div>
+                <div class="user-name">{{ session.get('gerant_nom', 'Gérant') }}</div>
             </div>
-            <div class="user-avatar" aria-hidden="true">{{ (session.get('prenom_gerant', 'G')[:1] ~ session.get('nom_gerant', ''))[:2]|upper }}</div>
+            <div class="user-avatar" aria-hidden="true">{{ session.get('gerant_nom', 'GE')[:2]|upper }}</div>
         </div>
     </header>
 
@@ -208,7 +208,7 @@
 
         <div class="bottom-row">
             <div class="bottom-note">Un espace de travail réservé au personnel autorisé.<br>Les données de l'hôtel restent dans votre environnement sécurisé.</div>
-            <a class="logout" href="{{ url_for('logout') }}"><span>↗</span> Déconnexion</a>
+            <div class="section-index">HÔTEL LE PRESTIGE · MARADI</div>
         </div>
         <footer class="page-footer">© {{ now().year if now else "2026" }} Hôtel Le Prestige · Maradi, Niger</footer>
     </main>
