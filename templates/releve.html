@@ -240,6 +240,95 @@
             .dashboard-container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
             .section-box { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; background: #fff !important; }
         }
+    
+        /* Prestige Finance : refonte visuelle uniquement */
+        * { box-sizing: border-box; }
+        body {
+            background: #f3efe6;
+            background-image: radial-gradient(rgba(173,145,95,.09) 1px, transparent 1px);
+            background-size: 18px 18px;
+            color: #30271d;
+        }
+        .dashboard-container { max-width: 1320px; margin: 0 auto; padding: 28px clamp(14px,3vw,38px) 48px; }
+        .header-section {
+            position: relative; overflow: hidden; isolation: isolate;
+            min-height: 220px; display:flex; flex-direction:column; justify-content:center;
+            padding: 42px 34px; margin-bottom: 22px; border-radius: 20px;
+            text-align:left; color:#fff; background:#292016;
+            box-shadow:0 14px 35px rgba(48,39,29,.16);
+        }
+        .header-section:before {
+            content:""; position:absolute; inset:0; z-index:-2;
+            background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1800") center 52%/cover no-repeat;
+        }
+        .header-section:after {
+            content:""; position:absolute; inset:0; z-index:-1;
+            background:linear-gradient(90deg,rgba(25,20,14,.86),rgba(25,20,14,.56) 58%,rgba(25,20,14,.25));
+        }
+        .header-section h1 { color:#f4dfb8; font-size:clamp(1.8rem,4vw,3rem); margin:0 0 10px; letter-spacing:2px; }
+        .header-section .subtitle { color:rgba(255,255,255,.88); font-size:clamp(.85rem,1.6vw,1.05rem); margin:0; }
+        .nav-links { margin-bottom:22px; }
+        .btn-secondary,.btn-print { border-radius:9px; padding:11px 17px; font-size:.88rem; }
+        .filter-form {
+            display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,.7fr) auto;
+            gap:16px; align-items:end; padding:22px; margin-bottom:26px;
+            background:rgba(255,253,247,.96); border:1px solid #e5d8bd;
+            border-radius:16px; box-shadow:0 8px 24px rgba(67,52,30,.06);
+        }
+        .filter-group label { color:#59472f; font-size:.83rem; }
+        .filter-group select,.filter-group input {
+            min-height:46px; border:1px solid #ded3c1; border-radius:9px; background:#fffefa;
+        }
+        .btn-action { min-height:46px; height:auto; border-radius:9px; padding:12px 22px; background:#29231c; }
+        .btn-action:hover { background:#ad8b50; }
+        .section-box {
+            background:rgba(255,253,247,.97); border:1px solid #e8decc; border-left:4px solid #b9965c;
+            border-radius:16px; padding:clamp(17px,2.5vw,28px); margin-bottom:24px;
+            box-shadow:0 8px 24px rgba(67,52,30,.055);
+        }
+        .section-box h2 { color:#33291e; font-size:clamp(1.05rem,2vw,1.35rem); line-height:1.45; border-bottom:1px solid #e9dfce; padding-bottom:13px; }
+        .section-box > p { color:#817665!important; line-height:1.65; }
+        .charts-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin-bottom:20px; }
+        .charts-grid .section-box { min-width:0; margin-bottom:0; }
+        .chart-container { min-width:0; height:320px; }
+        .conclusion-box {
+            background:#f4eee2; border-left:4px solid #b9965c; border-radius:0 12px 12px 0;
+            padding:18px 20px; color:#514636; line-height:1.7;
+        }
+        .conclusion-box strong.conclusion-title { color:#6e542e; }
+        .data-table { min-width:520px; }
+        .section-box:has(.data-table) { overflow-x:auto; }
+        .data-table th { background:#eee5d5; color:#5d492e; }
+        .data-table td,.data-table th { padding:13px 15px; }
+        .data-table tr:hover { background:#f8f3e9; }
+        .export-card {
+            background:linear-gradient(135deg,#30271d,#17130f); border:1px solid #b9965c;
+            border-radius:18px; padding:clamp(24px,4vw,40px); box-shadow:0 14px 32px rgba(35,27,18,.16);
+        }
+        .export-card h3 { color:#e2c18a; }
+        .btn-download { background:#b9965c; color:#241d14; border-radius:10px; }
+        .btn-download:hover { background:#d0b27d; }
+        @media(max-width:760px) {
+            .dashboard-container { padding:14px 12px 30px; }
+            .header-section { min-height:180px; padding:28px 22px; border-radius:14px; margin-bottom:16px; }
+            .nav-links { gap:8px; }
+            .filter-form { grid-template-columns:1fr; padding:17px; gap:12px; }
+            .filter-group { min-width:0; }
+            .btn-action { width:100%; }
+            .charts-grid { grid-template-columns:1fr; gap:0; }
+            .section-box { border-radius:13px; margin-bottom:16px; }
+            .chart-container { height:280px; }
+            .section-box .chart-container[style*="380px"] { height:300px!important; }
+            .conclusion-box { margin-top:14px!important; margin-bottom:18px!important; padding:15px; font-size:.88rem; }
+            .export-card { border-radius:14px; }
+            .btn-download { width:100%; padding:13px 15px; font-size:.92rem; }
+        }
+        @media(max-width:390px) {
+            .btn-secondary,.btn-print { width:100%; text-align:center; }
+            .nav-links { display:grid; grid-template-columns:1fr; }
+            .chart-container { height:250px; }
+        }
+
     </style>
 </head>
 <body>
