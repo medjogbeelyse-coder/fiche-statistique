@@ -791,7 +791,11 @@ def releve():
     variation_occupation = round(stats_data["taux_occupation"] - stats_prec["taux_occupation"], 1)
     variation_voyageurs = round(((total_voyageurs - total_voyageurs_prec) / total_voyageurs_prec) * 100, 1) if total_voyageurs_prec else None
 
-    ca_12_mois = [calculer_stats_logique(m, annee)["chiffre_affaires"] for m in range(1, 13)]
+    stats_12_mois = [calculer_stats_logique(m, annee) for m in range(1, 13)]
+    ca_12_mois = [s["chiffre_affaires"] for s in stats_12_mois]
+    clients_12_mois = [s["total_arrivees"] for s in stats_12_mois]
+    occupation_12_mois = [s["taux_occupation"] for s in stats_12_mois]
+    mois_labels = MOIS_NOMS[1:]
 
     return render_template(
         'releve.html',
@@ -801,6 +805,9 @@ def releve():
         variation_ca=variation_ca,
         variation_occupation=variation_occupation,
         ca_12_mois=ca_12_mois,
+        clients_12_mois=clients_12_mois,
+        occupation_12_mois=occupation_12_mois,
+        mois_labels=mois_labels,
         entrees_jours=entrees_jours,
         sorties_jours=sorties_jours
     )
