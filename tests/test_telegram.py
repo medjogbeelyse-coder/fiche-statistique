@@ -12,6 +12,16 @@ import app as hotel_app
 
 
 class TelegramIntegrationTests(unittest.TestCase):
+    def test_postgres_url_uses_installed_psycopg2_driver(self):
+        self.assertEqual(
+            hotel_app.normaliser_url_base_donnees("postgresql+psycopg://host/db"),
+            "postgresql+psycopg2://host/db"
+        )
+        self.assertEqual(
+            hotel_app.normaliser_url_base_donnees("postgres://host/db"),
+            "postgresql://host/db"
+        )
+
     def setUp(self):
         hotel_app.app.config.update(TESTING=True)
         with hotel_app.app.app_context():
