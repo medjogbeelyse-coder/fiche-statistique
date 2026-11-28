@@ -11,5 +11,11 @@
       "src": "/(.*)",
       "dest": "app.py"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/telegram/monthly-report",
+      "schedule": "40 7 1 * *"
+    }
   ]
 }

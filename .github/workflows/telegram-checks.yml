@@ -1,0 +1,31 @@
+name: Telegram integration checks
+
+on:
+  push:
+    branches:
+      - test/telegram-monthly-reports
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:////tmp/fiche-statistique-telegram-tests.db
+      SECRET_KEY: test-secret
+      CRON_SECRET: test-cron-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m py_compile app.py tests/test_telegram.py
+      - name: Run Telegram integration tests
+        run: python -m unittest discover -s tests -v
