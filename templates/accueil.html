@@ -3,246 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HOTEL PENSION LE PRESTIGE</title>
+    <meta name="theme-color" content="#075b35">
+    <title>Hôtel Pension Le Prestige | Maradi</title>
     <style>
-        /* ===================== */
-        /*   STYLE DE BASE       */
-        /* ===================== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        :root { --green:#075b35; --deep:#034326; --pale:#eef5ef; --gold:#c5a45d; }
+        * { box-sizing:border-box; margin:0; padding:0; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(to bottom right, #e0f7f1, #c3f0d9);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            text-align: center;
-            overflow: hidden; /* Empêche les barres de défilement pendant l'animation */
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            padding:24px; background:linear-gradient(135deg,#f5f8f4,#e8f1e9);
+            color:#24352b; font-family:Arial,Helvetica,sans-serif;
         }
-
-        /* ===================== */
-        /*   PAGE D'ACCUEIL      */
-        /* ===================== */
         .accueil {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 60px 80px;
-            border-radius: 20px;
-            box-shadow: 0px 12px 30px rgba(0, 0, 0, 0.25);
+            width:min(100%,760px); padding:clamp(34px,7vw,70px) 24px;
+            text-align:center; background:#fff; border-top:5px solid var(--green);
+            border-radius:10px; box-shadow:0 12px 38px rgba(20,55,35,.09);
         }
-
-        .titre-principal {
-            font-size: 3em;
-            font-weight: 700;
-            color: #006633;
-            text-shadow: 2px 2px #a3d9a5;
-            margin-bottom: 25px;
+        .monogramme {
+            width:58px; height:58px; margin:0 auto 24px; display:grid; place-items:center;
+            border:1px solid var(--gold); border-radius:50%; color:var(--green);
+            font-family:Georgia,serif; font-size:30px;
         }
-
-        .titre-principal .prestige {
-            color: #004d26;
-        }
-
-        .nom-directeur {
-            font-size: 1.4em;
-            font-weight: 500;
-            color: #034d27;
-            margin-bottom: 50px;
-        }
-
+        .surtitre { color:var(--green); font-size:12px; font-weight:700; letter-spacing:2px; margin-bottom:14px; }
+        h1 { color:var(--deep); font-family:Georgia,'Times New Roman',serif; font-size:clamp(30px,6vw,48px); line-height:1.18; }
+        h1 span { display:block; color:var(--green); }
+        .ville { margin-top:12px; color:#78857b; font-size:13px; letter-spacing:2px; }
+        .separateur { width:54px; height:2px; margin:28px auto; background:var(--gold); }
+        .nom-directeur { color:#425449; font-size:16px; margin-bottom:34px; }
+        .nom-directeur strong { color:var(--deep); }
         .btn {
-            display: inline-block;
-            padding: 18px 45px;
-            font-size: 1.2em;
-            color: white;
-            background-color: #006633;
-            border: none;
-            border-radius: 12px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
+            display:inline-block; padding:15px 30px; border-radius:5px;
+            background:var(--green); color:#fff; text-decoration:none;
+            font-size:15px; font-weight:700; transition:background .2s;
         }
+        .btn:hover { background:var(--deep); }
+        .note { margin-top:18px; color:#89938b; font-size:12px; }
+        footer { margin-top:38px; color:#9aa39c; font-size:11px; }
+        .hidden { display:none !important; }
+        #loading-screen { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; background:var(--deep); }
+        .door { position:absolute; top:0; width:50%; height:100%; background:var(--deep); }
+        .door-left { left:-50%; animation:slideLeft .6s ease forwards; }
+        .door-right { right:-50%; animation:slideRight .6s ease forwards; }
+        .door-content { z-index:1; color:white; text-align:center; opacity:0; animation:reveal .5s .6s forwards; }
+        .door-content h2 { font: bold 34px Georgia,serif; letter-spacing:3px; }
+        .door-content p { margin-top:10px; font-size:13px; }
+        @keyframes slideLeft { to { left:0; } }
+        @keyframes slideRight { to { right:0; } }
+        @keyframes reveal { to { opacity:1; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+    
+/* Fond commun Prestige : même photographie que le tableau de bord */
+html { min-height:100%; background:#211c15; }
+body {
+    position:relative;
+    isolation:isolate;
+    background:#211c15 !important;
+    background-image:none !important;
+}
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+    background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1600") center center/cover no-repeat;
+}
+body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(110deg,rgba(18,15,11,.68),rgba(18,15,11,.38) 55%,rgba(18,15,11,.48));
+}
+@media print {
+    body::before, body::after { display:none !important; }
+    html, body { background:#fff !important; }
+}
 
-        .btn:hover {
-            background-color: #004d26;
-            transform: scale(1.05);
-        }
-
-        /* ============================== */
-        /*   ÉCRAN DE CHARGEMENT (PORTES) */
-        /* ============================== */
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Conteneur global de l'écran de chargement */
-        #loading-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        /* Les deux portes vertes */
-        .door {
-            position: absolute;
-            top: 0;
-            width: 50vw; /* Chaque porte prend la moitié de l'écran */
-            height: 100vh;
-            background-color: #004d26; /* Vert très prestige */
-            z-index: 1;
-        }
-
-        /* Porte de gauche : commence hors de l'écran à gauche */
-        .door-left {
-            left: -50vw;
-            animation: slideDoorLeft 0.6s cubic-bezier(0.8, 0, 0.2, 1) forwards;
-        }
-
-        /* Porte de droite : commence hors de l'écran à droite */
-        .door-right {
-            right: -50vw;
-            animation: slideDoorRight 0.6s cubic-bezier(0.8, 0, 0.2, 1) forwards;
-        }
-
-        @keyframes slideDoorLeft {
-            to { left: 0; }
-        }
-
-        @keyframes slideDoorRight {
-            to { right: 0; }
-        }
-
-        /* Le contenu (Titre et texte) qui apparaît une fois les portes fermées */
-        .door-content {
-            position: relative;
-            z-index: 2;
-            color: white;
-            text-align: center;
-            opacity: 0;
-            transform: scale(0.9);
-            /* L'animation démarre après 0.6s (quand les portes se touchent) */
-            animation: revealContent 0.5s 0.6s ease forwards; 
-        }
-
-        .door-content h2 {
-            font-size: 3em;
-            font-weight: 700;
-            letter-spacing: 4px;
-            margin: 0;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
-            padding-bottom: 10px;
-        }
-
-        .door-content p {
-            margin-top: 15px;
-            font-size: 1.2em;
-            font-style: italic;
-            opacity: 0.8;
-        }
-
-        @keyframes revealContent {
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        /* ============================== */
-        /*   RESPONSIVE (MOBILE)          */
-        /* ============================== */
-        @media (max-width: 600px) {
-            .accueil {
-                padding: 40px 30px;
-                margin: 20px;
-            }
-
-            .titre-principal {
-                font-size: 2em;
-            }
-
-            .nom-directeur {
-                font-size: 1.1em;
-                margin-bottom: 30px;
-            }
-
-            .btn {
-                padding: 14px 35px;
-                font-size: 1em;
-            }
-
-            .door-content h2 {
-                font-size: 2em;
-            }
-
-            .door-content p {
-                font-size: 1em;
-            }
-        }
-    </style>
+</style>
 </head>
 <body>
+    <main class="accueil">
+        <div class="monogramme">P</div>
+        <p class="surtitre">BIENVENUE</p>
+        <h1>HÔTEL PENSION <span>LE PRESTIGE</span></h1>
+        <p class="ville">MARADI · NIGER</p>
+        <div class="separateur"></div>
+        <p class="nom-directeur">Directeur : <strong>HOUGBETODE Codjo Guy</strong></p>
+        <a href="{{ url_for('gerant') }}" class="btn" id="btn-entrer">Entrer dans mon espace&nbsp; →</a>
+        <p class="note">Espace réservé au personnel autorisé</p>
+        <footer>© <span id="year"></span> Hôtel Pension Le Prestige</footer>
+    </main>
 
-    <!-- ============================= -->
-    <!--   1. PAGE D'ACCUEIL            -->
-    <!-- ============================= -->
-    <div class="accueil" id="accueil">
-        <h1 class="titre-principal">HOTEL PENSION <span class="prestige">LE PRESTIGE</span></h1>
-        <p class="nom-directeur">Directeur : HOUGBETODE Codjo Guy</p>
-        <a href="{{ url_for('gerant') }}" class="btn" id="btn-entrer">Entrer</a>
-    </div>
-
-    <!-- ============================= -->
-    <!--   2. ÉCRAN DE CHARGEMENT       -->
-    <!-- ============================= -->
-    <div id="loading-screen" class="hidden">
-        <!-- La porte de gauche -->
+    <div id="loading-screen" class="hidden" aria-live="polite">
         <div class="door door-left"></div>
-        
-        <!-- La porte de droite -->
         <div class="door door-right"></div>
-        
-        <!-- Le contenu central qui apparaît -->
-        <div class="door-content">
-            <h2>LE PRESTIGE</h2>
-            <p>Ouverture de votre espace...</p>
-        </div>
+        <div class="door-content"><h2>LE PRESTIGE</h2><p>Ouverture de votre espace...</p></div>
     </div>
 
-    <!-- ============================= -->
-    <!--   3. SCRIPT DE TRANSITION      -->
-    <!-- ============================= -->
     <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
         document.addEventListener('DOMContentLoaded', () => {
-            const btn       = document.getElementById('btn-entrer');
-            const loading   = document.getElementById('loading-screen');
-
+            const btn = document.getElementById('btn-entrer');
+            const loading = document.getElementById('loading-screen');
             btn.addEventListener('click', function(e) {
-                e.preventDefault(); // Empêche le changement de page immédiat
-
+                e.preventDefault();
                 const cible = this.getAttribute('href');
-
-                // Affiche l'écran de chargement (les portes glissent automatiquement grâce au CSS)
                 loading.classList.remove('hidden');
-
-                // Patiente 3 secondes au total (0.6s de portes + 2.4s de lecture du texte) avant de changer de page
-                setTimeout(() => {
-                    window.location.href = cible;
-                }, 3000);
+                setTimeout(() => { window.location.href = cible; }, 1800);
             });
         });
     </script>
-
 </body>
 </html>
