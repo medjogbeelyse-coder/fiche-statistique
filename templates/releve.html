@@ -355,6 +355,36 @@
         .chart-insight{background:#f5efe3;border-left:3px solid #b9965c;border-radius:5px;padding:12px 14px;color:#625541;font-size:.8rem;line-height:1.7;margin:15px 0 0}
         .rotation-section{margin-top:8px}
         @media(max-width:700px){.analytics-grid .chart-container{height:245px}.analytics-grid .gauge-container{height:190px}.analytics-heading h2{font-size:1.25rem}}
+
+/* Fond commun Prestige : même photographie que le tableau de bord */
+html { min-height:100%; background:#211c15; }
+body {
+    position:relative;
+    isolation:isolate;
+    background:#211c15 !important;
+    background-image:none !important;
+}
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+    background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=2200") center center/cover no-repeat;
+}
+body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(110deg,rgba(18,15,11,.68),rgba(18,15,11,.38) 55%,rgba(18,15,11,.48));
+}
+@media print {
+    body::before, body::after { display:none !important; }
+    html, body { background:#fff !important; }
+}
+
 </style>
 </head>
 <body>
