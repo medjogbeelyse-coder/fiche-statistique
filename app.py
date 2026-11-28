@@ -28,7 +28,15 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "cle_secrete_par_defaut")
 
 # Configuration de la base de données
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get("DATABASE_URL", 'sqlite:///hotel.db')
+def normaliser_url_base_donnees(url):
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql://", 1)
+    if url.startswith("postgresql+psycopg://"):
+        return url.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
+    return url
+
+database_url = os.environ.get("DATABASE_URL", "sqlite:///hotel.db")
+app.config['SQLALCHEMY_DATABASE_URI'] = normaliser_url_base_donnees(database_url)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
