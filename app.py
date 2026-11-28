@@ -361,6 +361,8 @@ def calculer_stats_logique(mois, annee, fiches=None):
         "taux_occupation": taux_occupation,
         "chambres_occupees": len(chambres_uniques),
         "total_arrivees": total_arrivees,
+        "clients_debut": sum(arrivees_jours[:20]),
+        "clients_fin": sum(arrivees_jours[20:nb_jours]),
         "total_sorties": total_sorties,
         "total_clients_presents": len(fiches),
         "moyenne_sejour": moyenne_sejour,
