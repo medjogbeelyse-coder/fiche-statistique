@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <title>Tableau de Bord Analytique - Hôtel Le Prestige</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <!-- Inclusion de Google Fonts (Cinzel & Montserrat) et Chart.js -->
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -241,6 +240,151 @@
             .section-box { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; background: #fff !important; }
         }
     
+        /* Prestige Finance : refonte visuelle uniquement */
+        * { box-sizing: border-box; }
+        body {
+            background: #f3efe6;
+            background-image: radial-gradient(rgba(173,145,95,.09) 1px, transparent 1px);
+            background-size: 18px 18px;
+            color: #30271d;
+        }
+        .dashboard-container { max-width: 1320px; margin: 0 auto; padding: 28px clamp(14px,3vw,38px) 48px; }
+        .header-section {
+            position: relative; overflow: hidden; isolation: isolate;
+            min-height: 220px; display:flex; flex-direction:column; justify-content:center;
+            padding: 42px 34px; margin-bottom: 22px; border-radius: 20px;
+            text-align:left; color:#fff; background:#292016;
+            box-shadow:0 14px 35px rgba(48,39,29,.16);
+        }
+        .header-section:before {
+            content:""; position:absolute; inset:0; z-index:-2;
+            background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1800") center 52%/cover no-repeat;
+        }
+        .header-section:after {
+            content:""; position:absolute; inset:0; z-index:-1;
+            background:linear-gradient(90deg,rgba(25,20,14,.86),rgba(25,20,14,.56) 58%,rgba(25,20,14,.25));
+        }
+        .header-section h1 { color:#f4dfb8; font-size:clamp(1.8rem,4vw,3rem); margin:0 0 10px; letter-spacing:2px; }
+        .header-section .subtitle { color:rgba(255,255,255,.88); font-size:clamp(.85rem,1.6vw,1.05rem); margin:0; }
+        .nav-links { margin-bottom:22px; }
+        .btn-secondary,.btn-print { border-radius:9px; padding:11px 17px; font-size:.88rem; }
+        .filter-form {
+            display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,.7fr) auto;
+            gap:16px; align-items:end; padding:22px; margin-bottom:26px;
+            background:rgba(255,253,247,.96); border:1px solid #e5d8bd;
+            border-radius:16px; box-shadow:0 8px 24px rgba(67,52,30,.06);
+        }
+        .filter-group label { color:#59472f; font-size:.83rem; }
+        .filter-group select,.filter-group input {
+            min-height:46px; border:1px solid #ded3c1; border-radius:9px; background:#fffefa;
+        }
+        .btn-action { min-height:46px; height:auto; border-radius:9px; padding:12px 22px; background:#29231c; }
+        .btn-action:hover { background:#ad8b50; }
+        .section-box {
+            background:rgba(255,253,247,.97); border:1px solid #e8decc; border-left:4px solid #b9965c;
+            border-radius:16px; padding:clamp(17px,2.5vw,28px); margin-bottom:24px;
+            box-shadow:0 8px 24px rgba(67,52,30,.055);
+        }
+        .section-box h2 { color:#33291e; font-size:clamp(1.05rem,2vw,1.35rem); line-height:1.45; border-bottom:1px solid #e9dfce; padding-bottom:13px; }
+        .section-box > p { color:#817665!important; line-height:1.65; }
+        .charts-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin-bottom:20px; }
+        .charts-grid .section-box { min-width:0; margin-bottom:0; }
+        .chart-container { min-width:0; height:320px; }
+        .conclusion-box {
+            background:#f4eee2; border-left:4px solid #b9965c; border-radius:0 12px 12px 0;
+            padding:18px 20px; color:#514636; line-height:1.7;
+        }
+        .conclusion-box strong.conclusion-title { color:#6e542e; }
+        .data-table { min-width:520px; }
+        .section-box:has(.data-table) { overflow-x:auto; }
+        .data-table th { background:#eee5d5; color:#5d492e; }
+        .data-table td,.data-table th { padding:13px 15px; }
+        .data-table tr:hover { background:#f8f3e9; }
+        .export-card {
+            background:linear-gradient(135deg,#30271d,#17130f); border:1px solid #b9965c;
+            border-radius:18px; padding:clamp(24px,4vw,40px); box-shadow:0 14px 32px rgba(35,27,18,.16);
+        }
+        .export-card h3 { color:#e2c18a; }
+        .btn-download { background:#b9965c; color:#241d14; border-radius:10px; }
+        .btn-download:hover { background:#d0b27d; }
+        @media(max-width:760px) {
+            .dashboard-container { padding:14px 12px 30px; }
+            .header-section { min-height:180px; padding:28px 22px; border-radius:14px; margin-bottom:16px; }
+            .nav-links { gap:8px; }
+            .filter-form { grid-template-columns:1fr; padding:17px; gap:12px; }
+            .filter-group { min-width:0; }
+            .btn-action { width:100%; }
+            .charts-grid { grid-template-columns:1fr; gap:0; }
+            .section-box { border-radius:13px; margin-bottom:16px; }
+            .chart-container { height:280px; }
+            .section-box .chart-container[style*="380px"] { height:300px!important; }
+            .conclusion-box { margin-top:14px!important; margin-bottom:18px!important; padding:15px; font-size:.88rem; }
+            .export-card { border-radius:14px; }
+            .btn-download { width:100%; padding:13px 15px; font-size:.92rem; }
+        }
+        @media(max-width:390px) {
+            .btn-secondary,.btn-print { width:100%; text-align:center; }
+            .nav-links { display:grid; grid-template-columns:1fr; }
+            .chart-container { height:250px; }
+        }
+
+    
+        .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px}
+        .kpi-card{background:rgba(255,253,247,.98);border:1px solid #e6dac5;border-top:3px solid #b9965c;border-radius:13px;padding:18px;box-shadow:0 7px 20px rgba(67,52,30,.055);min-width:0}
+        .kpi-label{display:block;color:#786b57;font-size:.76rem;font-weight:700;line-height:1.4;min-height:32px}
+        .kpi-card strong{display:block;color:#33291e;font-family:'Cinzel',serif;font-size:clamp(1.2rem,2vw,1.75rem);font-weight:700;margin:8px 0;overflow-wrap:anywhere}
+        .kpi-card small{color:#918675;font-size:.7rem;line-height:1.5}
+        .insight-strip{background:linear-gradient(120deg,#33291e,#59452b);color:#fff8ec;border-radius:14px;padding:22px 25px;margin-bottom:24px;box-shadow:0 9px 22px rgba(48,39,29,.12)}
+        .insight-strip h2{color:#e8cf9f;border:0;padding:0;margin:0 0 8px;font:700 1.08rem 'Cinzel',serif}
+        .insight-strip p{margin:0;color:rgba(255,248,236,.9);line-height:1.8;font-size:.9rem}
+        @media(max-width:1000px){.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kpi-card{padding:13px}.kpi-label{font-size:.7rem;min-height:28px}.kpi-card small{font-size:.65rem}.insight-strip{padding:17px}}
+
+    
+        .analytics-heading{margin:28px 0 16px;text-align:center}
+        .analytics-heading h2{font-family:'Cinzel',serif;color:#3b3023;font-size:1.55rem;margin:0 0 7px}
+        .analytics-heading p,.chart-explainer{color:#817461;font-size:.82rem;line-height:1.65}
+        .analytics-grid{align-items:stretch}
+        .analytics-grid .section-box{min-width:0}
+        .analytics-grid .chart-container{height:285px}
+        .analytics-grid .gauge-container{height:210px}
+        .gauge-wrap{position:relative;max-width:310px;margin:8px auto 0}
+        .gauge-value{position:absolute;left:0;right:0;bottom:19px;text-align:center;font:700 2rem 'Cinzel',serif;color:#3b3023}
+        .gauge-value small{font:600 .9rem 'Montserrat',sans-serif;margin-left:3px}
+        .chart-insight{background:#f5efe3;border-left:3px solid #b9965c;border-radius:5px;padding:12px 14px;color:#625541;font-size:.8rem;line-height:1.7;margin:15px 0 0}
+        .rotation-section{margin-top:8px}
+        @media(max-width:700px){.analytics-grid .chart-container{height:245px}.analytics-grid .gauge-container{height:190px}.analytics-heading h2{font-size:1.25rem}}
+
+/* Fond commun Prestige : même photographie que le tableau de bord */
+html { min-height:100%; background:#211c15; }
+body {
+    position:relative;
+    isolation:isolate;
+    background:#211c15 !important;
+    background-image:none !important;
+}
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+    background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1600") center center/cover no-repeat;
+}
+body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(110deg,rgba(18,15,11,.68),rgba(18,15,11,.38) 55%,rgba(18,15,11,.48));
+}
+@media print {
+    body::before, body::after { display:none !important; }
+    html, body { background:#fff !important; }
+}
+
+
 /* FOND D'ECRAN COMMUN - HOTEL LE PRESTIGE */
 html { min-height:100%; background:#211c15 !important; }
 body { position:relative; isolation:isolate; background:transparent !important; background-image:none !important; }
@@ -281,10 +425,41 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:no
             <button type="submit" class="btn-action">🔍 Filtrer les Données</button>
         </form>
 
+        <!-- Indicateurs clés calculés à partir des fiches clients -->
+        <section class="kpi-grid">
+            <article class="kpi-card"><span class="kpi-label">Chiffre d'affaires estimé</span><strong>{{ "{:,}".format(stats.chiffre_affaires).replace(',', ' ') }} F</strong><small>{{ stats.total_nuitees }} nuitée(s) × 17 500 F</small></article>
+            <article class="kpi-card"><span class="kpi-label">Taux d'occupation</span><strong>{{ stats.taux_occupation }} %</strong><small>{{ stats.total_nuitees }} nuitées sur {{ 9 * stats.nb_jours }} disponibles</small></article>
+            <article class="kpi-card"><span class="kpi-label">Arrivées du mois</span><strong>{{ stats.total_arrivees }}</strong><small>Clients enregistrés à l'arrivée</small></article>
+            <article class="kpi-card"><span class="kpi-label">Départs du mois</span><strong>{{ stats.total_sorties }}</strong><small>Départs enregistrés</small></article>
+            <article class="kpi-card"><span class="kpi-label">Durée moyenne du séjour</span><strong>{{ stats.moyenne_sejour }} j</strong><small>Sur les séjours avec dates complètes</small></article>
+        </section>
+        <section class="insight-strip">
+            <h2>Lecture rapide de la période</h2>
+            <p>
+                {% if stats.total_arrivees == 0 and stats.total_sorties == 0 %}
+                    Aucun mouvement d'arrivée ou de départ n'est enregistré pour ce mois. Les indicateurs restent à zéro : vérifiez la période sélectionnée ou les fiches saisies.
+                {% else %}
+                    {% if stats.taux_occupation >= 70 %}
+                        L'occupation est élevée ({{ stats.taux_occupation }} %). Il peut être utile d'anticiper la disponibilité des chambres et l'organisation du personnel.
+                    {% elif stats.taux_occupation >= 35 %}
+                        L'occupation est intermédiaire ({{ stats.taux_occupation }} %). Une meilleure conversion des demandes et le suivi des périodes creuses peuvent soutenir l'activité.
+                    {% else %}
+                        L'occupation est faible ({{ stats.taux_occupation }} %). Examinez les jours sans arrivée et les actions commerciales possibles avant de conclure à une baisse de demande.
+                    {% endif %}
+                    {% if variation_occupation > 0 %} Le taux d'occupation progresse de {{ variation_occupation }} point(s) par rapport au mois précédent.
+                    {% elif variation_occupation < 0 %} Le taux d'occupation recule de {{ variation_occupation|abs }} point(s) par rapport au mois précédent.
+                    {% else %} Le taux d'occupation est stable par rapport au mois précédent.{% endif %}
+                {% endif %}
+                {% if stats.jour_pic_arrivees %}
+                    Le jour avec le plus d'arrivées est le {{ stats.jour_pic_arrivees }} ({{ stats.nb_arrivees_jour_pic }} arrivée(s)).
+                {% endif %}
+            </p>
+        </section>
+
         <!-- Section 1 : Graphique de Suivi Financier (Chiffre d'Affaires vs Salaires vs Charges) -->
         <div class="section-box">
-            <h2>📈 Suivi Financier : Chiffre d'Affaires vs Salaires (330 000F) & Charges (255 000F)</h2>
-            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Évolution comparative sur l'année pour analyser la rentabilité mensuelle.</p>
+            <h2>📈 Suivi financier : revenu estimé et seuil de charges de référence</h2>
+            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Évolution mensuelle du revenu estimé à partir des nuitées enregistrées. Les lignes salaires et charges sont des repères fixes indicatifs, pas des dépenses saisies dans l'application.</p>
             <div class="chart-container" style="height: 380px;">
                 <canvas id="financialChart"></canvas>
             </div>
@@ -295,77 +470,74 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:no
             <div class="conclusion-box">
                 <strong class="conclusion-title">💡 Interprétation & Analyse Financière ({{ stats.mois_nom }} {{ stats.annee }}) :</strong>
                 <p>
-                    Pour un total de charges fixes et opérationnelles estimées à <strong>585 000 FCFA</strong> (Salaires : 330 000 F + Courant, eau & achats : 255 000 F), 
+                    En prenant comme simple repère un total de charges mensuelles estimées à <strong>585 000 FCFA</strong> (Salaires : 330 000 F + Courant, eau & achats : 255 000 F, montants fixes non issus d'une comptabilité enregistrée), 
                     votre Chiffre d'Affaires du mois s'élève à <strong>{{ "{:,}".format(stats.chiffre_affaires).replace(',', ' ') }} FCFA</strong>. 
                     {% if ecart >= 0 %}
-                        L'activité dégage un excédent net de <strong style="color: #00b894;">+{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong>. Le seuil de rentabilité est atteint et dépassé avec succès.
+                        Le revenu estimé dépasse ce repère de <strong style="color: #00b894;">+{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong>. Cela ne constitue pas un bénéfice comptable : les autres charges et encaissements ne sont pas enregistrés dans cet outil.
                     {% else %}
-                        Il en ressort un écart (déficit temporaire) de <strong style="color: #d63031;">{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong> par rapport au seuil de rentabilité mensuel. Une attention particulière sur le taux d'occupation ou l'optimisation des dépenses est recommandée pour les mois à venir.
+                        Le revenu estimé reste inférieur à ce repère de <strong style="color: #d63031;">{{ "{:,}".format(ecart).replace(',', ' ') }} FCFA</strong> Une attention particulière au taux d'occupation et au suivi réel des dépenses est recommandée.
                     {% endif %}
                 </p>
             </div>
         </div>
 
-        <!-- Section 2 Graphiques : Répartition & Rotation -->
-        {% if total_voyageurs > 0 %}
-        <div class="charts-grid">
+        <!-- Analyses statistiques complémentaires -->
+        <section class="analytics-heading">
+            <h2>Analyses statistiques de l'établissement</h2>
+            <p>Lecture des tendances, de l'occupation et des revenus estimés sur l'année sélectionnée.</p>
+        </section>
+
+        <div class="charts-grid analytics-grid">
             <div class="section-box">
-                <h2>📊 Répartition par Nationalité (Anneau)</h2>
-                <div class="chart-container">
-                    <canvas id="doughnutChart"></canvas>
-                </div>
+                <h2>👥 Évolution des arrivées clients sur 12 mois</h2>
+                <p class="chart-explainer">Nombre de clients dont l'arrivée est enregistrée pour chaque mois.</p>
+                <div class="chart-container"><canvas id="clientsEvolutionChart"></canvas></div>
+                <p class="chart-insight">Cette courbe permet de repérer les mois les plus actifs et les périodes où la fréquentation ralentit.</p>
             </div>
             <div class="section-box">
-                <h2>🌐 Analyse en Aires Polaires</h2>
-                <div class="chart-container">
-                    <canvas id="polarChart"></canvas>
+                <h2>🛏️ Jauge du taux d'occupation</h2>
+                <p class="chart-explainer">Part des nuitées disponibles effectivement occupées pendant le mois sélectionné.</p>
+                <div class="gauge-wrap">
+                    <div class="chart-container gauge-container"><canvas id="occupancyGauge"></canvas></div>
+                    <div class="gauge-value">{{ stats.taux_occupation }}<small>%</small></div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Conclusion & Interprétation Nationalités (commune aux 2 diagrammes ci-dessus) -->
-        {% set top_nat = stats.nationalites | dictsort(by='value', reverse=true) | first %}
-        {% set top_pct = (top_nat[1] / total_voyageurs * 100) | round(1) %}
-        {% set nb_nationalites = stats.nationalites.values() | select('gt', 0) | list | length %}
-        <div class="conclusion-box" style="margin-top: -10px; margin-bottom: 30px;">
-            <strong class="conclusion-title">💡 Interprétation & Analyse de la Clientèle :</strong>
-            <p>
-                Sur un total de <strong>{{ total_voyageurs }} voyageur(s)</strong> répartis sur <strong>{{ nb_nationalites }} catégorie(s)</strong> de provenance, 
-                <strong>{{ top_nat[0] }}</strong> constitue la clientèle dominante avec <strong>{{ top_nat[1] }} client(s)</strong> (soit <strong>{{ top_pct }} %</strong> du total). 
-                {% if top_pct > 60 %}
-                    La clientèle est fortement concentrée sur cette provenance : une diversification des canaux de réservation pourrait réduire ce risque de dépendance.
-                {% else %}
-                    La répartition reste relativement diversifiée, ce qui limite la dépendance à une seule origine de clientèle.
-                {% endif %}
-            </p>
-        </div>
-
-        <div class="section-box">
-            <h2>🔄 Taux de Rotation : Entrées vs Sorties Journalières</h2>
-            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Arrivées et Sorties journalières.</p>
-            <div class="chart-container" style="height: 350px;">
-                <canvas id="rotationChart"></canvas>
-            </div>
-
-            <!-- Conclusion & Interprétation Rotation -->
-            {% set total_entrees = entrees_jours | sum %}
-            {% set total_sorties = sorties_jours | sum %}
-            {% set solde_rotation = total_entrees - total_sorties %}
-            <div class="conclusion-box">
-                <strong class="conclusion-title">💡 Interprétation & Analyse de la Rotation :</strong>
-                <p>
-                    Le mois comptabilise <strong>{{ total_entrees }} entrée(s)</strong> pour <strong>{{ total_sorties }} sortie(s)</strong>. 
-                    {% if solde_rotation > 0 %}
-                        Le solde est positif de <strong style="color: #00b894;">+{{ solde_rotation }}</strong>, traduisant une hausse du nombre de clients hébergés en fin de période.
-                    {% elif solde_rotation < 0 %}
-                        Le solde est négatif de <strong style="color: #d63031;">{{ solde_rotation }}</strong>, traduisant une baisse du nombre de clients hébergés en fin de période.
-                    {% else %}
-                        Le solde est équilibré : le nombre de clients hébergés reste stable sur le mois.
+                <p class="chart-insight">
+                    {% if stats.taux_occupation >= 70 %}Occupation élevée : surveillez les disponibilités et anticipez les réservations.
+                    {% elif stats.taux_occupation >= 35 %}Occupation intermédiaire : les périodes creuses restent une piste d'amélioration.
+                    {% else %}Occupation faible : examinez les jours peu fréquentés et les possibilités de renforcer les réservations.
                     {% endif %}
                 </p>
             </div>
+            <div class="section-box">
+                <h2>💰 Chiffre d'affaires mensuel estimé</h2>
+                <p class="chart-explainer">Recettes estimées à partir des nuitées enregistrées, au tarif de référence de 17 500 F par nuitée.</p>
+                <div class="chart-container"><canvas id="revenueBarChart"></canvas></div>
+                <p class="chart-insight">Les mois sans barre correspondent à des mois pour lesquels aucune nuitée facturable n'est calculée à partir des fiches.</p>
+            </div>
+            <div class="section-box">
+                <h2>📈 Tendance du chiffre d'affaires</h2>
+                <p class="chart-explainer">Évolution mensuelle du revenu estimé sur les douze mois de l'année.</p>
+                <div class="chart-container"><canvas id="revenueTrendChart"></canvas></div>
+                <p class="chart-insight">
+                    {% if variation_ca is not none and variation_ca > 0 %}Le revenu estimé progresse de {{ variation_ca }} % par rapport au mois précédent.
+                    {% elif variation_ca is not none and variation_ca < 0 %}Le revenu estimé recule de {{ variation_ca|abs }} % par rapport au mois précédent.
+                    {% else %}La comparaison avec le mois précédent n'est pas disponible faute de revenu de référence antérieur.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="section-box waterfall-section">
+                <h2>🧾 Analyse en cascade : revenus et charges de référence</h2>
+                <p class="chart-explainer">Décomposition indicative du revenu estimé du mois, puis déduction des deux repères de charges fixes.</p>
+                <div class="chart-container"><canvas id="waterfallChart"></canvas></div>
+                <p class="chart-insight">Les salaires (330 000 F) et les charges courantes (255 000 F) sont des repères fixes, pas des dépenses comptables saisies. Le solde affiché n'est donc pas un bénéfice net.</p>
+            </div>
         </div>
-        {% endif %}
+
+        <div class="section-box rotation-section">
+            <h2>🔄 Rotation journalière : arrivées et départs</h2>
+            <p class="chart-explainer">Comparaison des mouvements de clients jour par jour pendant la période sélectionnée.</p>
+            <div class="chart-container" style="height:350px;"><canvas id="rotationChart"></canvas></div>
+        </div>
 
         <!-- Tableau Détaillé des Flux -->
         <div class="section-box">
@@ -417,7 +589,7 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:no
     <!-- Scripts Chart.js -->
     <script>
         // 1. Graphique de Suivi Financier (CA vs Salaires vs Charges)
-        const monthsLabels = ['Janv', 'Févr', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
+        const financialMonthsLabels = ['Janv', 'Févr', 'Mars', 'Avril', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
         
         const caMonthlyData = {{ ca_12_mois | default([0, 0, 0, 0, 0, stats.chiffre_affaires, 0, 0, 0, 0, 0, 0]) | tojson }};
         const salairesData = Array(12).fill(330000);
@@ -427,7 +599,7 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:no
         new Chart(ctxFinancial, {
             type: 'line',
             data: {
-                labels: monthsLabels,
+                labels: financialMonthsLabels,
                 datasets: [
                     {
                         label: 'Chiffre d\'Affaires (CA)',
@@ -485,132 +657,102 @@ body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:no
         });
     </script>
 
-    {% if total_voyageurs > 0 %}
     <script>
-        const rawData = {{ stats.nationalites | tojson }};
-        const labels = [];
-        const dataValues = [];
-        
-        for (const [key, val] of Object.entries(rawData)) {
-            if (val > 0) {
-                labels.push(key);
-                dataValues.push(val);
+        const monthsLabels = {{ mois_labels | tojson }};
+        const clientsData = {{ clients_12_mois | tojson }};
+        const revenueData = {{ ca_12_mois | tojson }};
+        const occupancyData = {{ occupation_12_mois | tojson }};
+        const selectedOccupancy = Math.max(0, Math.min(100, Number({{ stats.taux_occupation | tojson }})));
+        const money = value => Number(value || 0).toLocaleString('fr-FR') + ' F';
+
+        new Chart(document.getElementById('clientsEvolutionChart'), {
+            type: 'line',
+            data: { labels: monthsLabels, datasets: [{
+                label: 'Arrivées clients', data: clientsData,
+                borderColor: '#b9965c', backgroundColor: 'rgba(185,150,92,.16)',
+                fill: true, tension: .35, borderWidth: 3, pointRadius: 4
+            }]},
+            options: { responsive:true, maintainAspectRatio:false,
+                scales:{ y:{beginAtZero:true,ticks:{precision:0}}, x:{grid:{display:false}} },
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.parsed.y+' client(s)'}}}
             }
-        }
+        });
 
-        const customColors = [
-            '#c5a059', '#2c2c2c', '#48dbfb', '#7ed6df', '#0be881', 
-            '#f5cd79', '#f8a5c2', '#63cdda', '#ea8685', '#596275', '#3498db', '#e74c3c',
-            '#e1b12c', '#44bd32', '#009432', '#686de0', '#30336b', '#7f8c8d'
-        ];
-
-        // 2. Graphique en Anneau (Doughnut)
-        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
-        new Chart(ctxDoughnut, {
+        new Chart(document.getElementById('occupancyGauge'), {
             type: 'doughnut',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: dataValues,
-                    backgroundColor: customColors.slice(0, labels.length),
-                    borderWidth: 2,
-                    borderColor: '#fdfaf1'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { boxWidth: 12, font: { size: 11, family: "'Montserrat', sans-serif" } }
-                    }
-                }
+            data: { labels:['Occupé','Disponible'], datasets:[{
+                data:[selectedOccupancy,100-selectedOccupancy],
+                backgroundColor:['#b9965c','#e9e1d3'], borderWidth:0, hoverOffset:0
+            }]},
+            options:{responsive:true,maintainAspectRatio:false,cutout:'78%',
+                rotation:-90,circumference:180,
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+' : '+c.parsed.toFixed(1)+' %'}}}
             }
         });
 
-        // 3. Graphique en Aires Polaires (Polar Area)
-        const ctxPolar = document.getElementById('polarChart').getContext('2d');
-        new Chart(ctxPolar, {
-            type: 'polarArea',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: dataValues,
-                    backgroundColor: customColors.slice(0, labels.length),
-                    borderWidth: 1,
-                    borderColor: '#fdfaf1'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    r: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { boxWidth: 12, font: { size: 11, family: "'Montserrat', sans-serif" } }
-                    }
-                }
+        new Chart(document.getElementById('revenueBarChart'), {
+            type:'bar',
+            data:{labels:monthsLabels,datasets:[{
+                label:'Revenu estimé',data:revenueData,backgroundColor:'#b9965c',
+                borderRadius:7,maxBarThickness:38
+            }]},
+            options:{responsive:true,maintainAspectRatio:false,
+                scales:{y:{beginAtZero:true,ticks:{callback:value=>money(value)}},x:{grid:{display:false}}},
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.parsed.y)}}}
             }
         });
 
-        // 4. Graphique de Rotation : Entrées vs Sorties
-        const daysLabels = Array.from({length: 31}, (_, i) => i + 1);
-        const entreesData = {{ entrees_jours | tojson }};
-        const sortiesData = {{ sorties_jours | tojson }};
+        new Chart(document.getElementById('revenueTrendChart'), {
+            type:'line',
+            data:{labels:monthsLabels,datasets:[{
+                label:'Revenu estimé',data:revenueData,borderColor:'#4e4030',
+                backgroundColor:'rgba(185,150,92,.18)',fill:true,tension:.32,
+                borderWidth:3,pointRadius:4,pointBackgroundColor:'#b9965c'
+            }]},
+            options:{responsive:true,maintainAspectRatio:false,
+                scales:{y:{beginAtZero:true,ticks:{callback:value=>money(value)}},x:{grid:{display:false}}},
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+money(c.parsed.y)}}}
+            }
+        });
 
-        const ctxRotation = document.getElementById('rotationChart').getContext('2d');
-        new Chart(ctxRotation, {
-            type: 'bar',
-            data: {
-                labels: daysLabels,
-                datasets: [
-                    {
-                        label: '📥 Entrées (Arrivées)',
-                        data: entreesData,
-                        backgroundColor: '#2c2c2c',
-                        borderColor: '#1a1a1a',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    },
-                    {
-                        label: '📤 Sorties (Départs)',
-                        data: sortiesData,
-                        backgroundColor: '#c5a059',
-                        borderColor: '#b38f48',
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { 
-                        beginAtZero: true, 
-                        ticks: { stepSize: 1 },
-                        title: { display: true, text: 'Nombre de clients' }
-                    },
-                    x: { 
-                        title: { display: true, text: 'Jour du mois' } 
-                    }
-                },
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        labels: { font: { size: 12, family: "'Montserrat', sans-serif" } }
-                    }
-                }
+        const revenue = Number({{ stats.chiffre_affaires | tojson }});
+        const salaries = 330000, operating = 255000;
+        const afterSalaries = revenue - salaries;
+        const afterAllReference = revenue - salaries - operating;
+        new Chart(document.getElementById('waterfallChart'), {
+            type:'bar',
+            data:{labels:['Revenu estimé','Salaires','Charges courantes','Solde indicatif'],
+                datasets:[{
+                    label:'Montant en FCFA',
+                    data:[
+                        [0,revenue],
+                        [Math.min(revenue,afterSalaries),Math.max(revenue,afterSalaries)],
+                        [Math.min(afterSalaries,afterAllReference),Math.max(afterSalaries,afterAllReference)],
+                        [0,afterAllReference]
+                    ],
+                    backgroundColor:['#b9965c','#b85c52','#7b8790',afterAllReference>=0?'#56856b':'#b85c52'],
+                    borderRadius:5,borderSkipped:false
+                }]},
+            options:{responsive:true,maintainAspectRatio:false,indexAxis:'x',
+                scales:{y:{ticks:{callback:value=>money(value)}},x:{grid:{display:false}}},
+                plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{
+                    const pair=c.raw; return ' '+money(Math.abs(pair[1]-pair[0]));
+                }}}}
+            }
+        });
+
+        const dayLabels = Array.from({length:31},(_,i)=>i+1);
+        new Chart(document.getElementById('rotationChart'), {
+            type:'bar',
+            data:{labels:dayLabels,datasets:[
+                {label:'Arrivées',data:{{ entrees_jours | tojson }},backgroundColor:'#4e4030',borderRadius:3},
+                {label:'Départs',data:{{ sorties_jours | tojson }},backgroundColor:'#b9965c',borderRadius:3}
+            ]},
+            options:{responsive:true,maintainAspectRatio:false,
+                scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{grid:{display:false},title:{display:true,text:'Jour du mois'}}},
+                plugins:{legend:{position:'top'}}
             }
         });
     </script>
-    {% endif %}
 </body>
 </html>
