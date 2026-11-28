@@ -177,7 +177,7 @@ def telegram_notifier_nouvelle_fiche(fiche):
     ]
     lignes = ["NOUVELLE FICHE CLIENT - HÔTEL LE PRESTIGE", f"Référence : {fiche.id}"]
     lignes.extend(f"{libelle} : {valeur or 'Non renseigné'}" for libelle, valeur in champs)
-    telegram_envoyer_message("\\n".join(lignes))
+    telegram_envoyer_message("\n".join(lignes))
 
 
 def mois_precedent_intervalle_utc():
@@ -837,8 +837,8 @@ def telegram_rapport_mensuel():
 
         mois_nom = MOIS_NOMS[debut_local.month]
         telegram_envoyer_message(
-            f"RAPPORT MENSUEL - HÔTEL LE PRESTIGE\\n"
-            f"Période : {mois_nom} {debut_local.year}\\n"
+            f"RAPPORT MENSUEL - HÔTEL LE PRESTIGE\n"
+            f"Période : {mois_nom} {debut_local.year}\n"
             f"Nombre de fiches enregistrées : {len(fiches)}"
         )
 
