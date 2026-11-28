@@ -464,14 +464,18 @@ def calculer_stats_multiples(periodes):
     return resultats
 
 
-def calculer_fiche_detaillee(mois, annee):
+def calculer_fiche_detaillee(mois, annee, fiches=None):
     debut_mois = datetime(annee, mois, 1).date()
     _, nb_jours = calendar.monthrange(annee, mois)
     fin_mois = datetime(annee, mois, nb_jours).date()
 
-    fiches = FicheClient.query.filter(
-        FicheClient.date_arrivee <= fin_mois, FicheClient.date_depart >= debut_mois
-    ).all()
+    if fiches is None:
+        fiches = FicheClient.query.filter(
+            FicheClient.date_arrivee <= fin_mois, FicheClient.date_depart >= debut_mois
+        ).all()
+    else:
+        fiches = [f for f in fiches if f.date_arrivee and f.date_depart
+                  and f.date_arrivee <= fin_mois and f.date_depart >= debut_mois]
 
     grille_pdf = {cat: {str(jour): 0 for jour in range(1, 32)} for cat in LISTE_CATEGORIES}
 
@@ -491,14 +495,18 @@ def calculer_fiche_detaillee(mois, annee):
 
     return grille_pdf
 
-def calculer_fiche_detaillee_unitaire(mois, annee):
+def calculer_fiche_detaillee_unitaire(mois, annee, fiches=None):
     debut_mois = datetime(annee, mois, 1).date()
     _, nb_jours = calendar.monthrange(annee, mois)
     fin_mois = datetime(annee, mois, nb_jours).date()
 
-    fiches = FicheClient.query.filter(
-        FicheClient.date_arrivee <= fin_mois, FicheClient.date_depart >= debut_mois
-    ).all()
+    if fiches is None:
+        fiches = FicheClient.query.filter(
+            FicheClient.date_arrivee <= fin_mois, FicheClient.date_depart >= debut_mois
+        ).all()
+    else:
+        fiches = [f for f in fiches if f.date_arrivee and f.date_depart
+                  and f.date_arrivee <= fin_mois and f.date_depart >= debut_mois]
 
     grille_pdf = {cat: {str(jour): 0 for jour in range(1, 32)} for cat in LISTE_CATEGORIES}
 
@@ -835,10 +843,17 @@ def stats():
     m = int(request.args.get('mois', now.month))
     a = int(request.args.get('annee', now.year))
 
-    stats_data = calculer_stats_logique(m, a)
-    grille_detaillee = calculer_fiche_detaillee(m, a)
-    grille_unitaire = calculer_fiche_detaillee_unitaire(m, a)
+    debut_mois = datetime(a, m, 1).date()
     _, nb_jours = calendar.monthrange(a, m)
+    fin_mois = datetime(a, m, nb_jours).date()
+    fiches_mois = FicheClient.query.filter(
+        FicheClient.date_arrivee <= fin_mois,
+        FicheClient.date_depart >= debut_mois
+    ).all()
+
+    stats_data = calculer_stats_logique(m, a, fiches_mois)
+    grille_detaillee = calculer_fiche_detaillee(m, a, fiches_mois)
+    grille_unitaire = calculer_fiche_detaillee_unitaire(m, a, fiches_mois)
 
     fiche_data = []
     for jour in range(1, nb_jours + 1):
