@@ -135,6 +135,14 @@ body::after {
   body::before, body::after { display:none !important; }
 }
 
+
+/* FOND D'ECRAN COMMUN - HOTEL LE PRESTIGE */
+html { min-height:100%; background:#211c15 !important; }
+body { position:relative; isolation:isolate; background:transparent !important; background-image:none !important; }
+body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none; background:url("https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1600") center center/cover no-repeat; }
+body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(110deg,rgba(18,15,11,.68),rgba(18,15,11,.38) 55%,rgba(18,15,11,.48)); }
+@media print { html, body { background:#fff !important; } body::before, body::after { display:none !important; } }
+
 </style>
 </head>
 <body>
