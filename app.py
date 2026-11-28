@@ -650,7 +650,19 @@ def mettre_a_jour_sejour(id):
         db.session.rollback()
         return render_template('modifier_dates.html', fiche=ancien_client, erreur=f"Erreur lors de l'enregistrement : {str(e)}")
 
-    flash("Nouvelle fiche de séjour générée et ajoutée aux archives avec succès !", "success")
+    try:
+        telegram_notifier_nouvelle_fiche(nouvelle_fiche)
+        flash("Nouvelle fiche de séjour ajoutée aux archives et envoyée sur Telegram.", "success")
+    except Exception as telegram_erreur:
+        app.logger.error(
+            "Échec notification Telegram fiche d'archive #%s : %s",
+            nouvelle_fiche.id,
+            type(telegram_erreur).__name__
+        )
+        flash(
+            "Fiche ajoutée aux archives, mais l'envoi Telegram a échoué.",
+            "warning"
+        )
     return redirect(url_for('pdfs'))
 
 def pdf_response(pdf, nom):
